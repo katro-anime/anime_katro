@@ -4,233 +4,391 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b12">
 <title>KATRO Anime</title>
 <script src="./config.js"></script>
 
 <style>
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
+:root{
+  --bg:#080b12;
+  --panel:#0d111c;
+  --card:#111827;
+  --border:#1b2638;
+  --blue:#00b7ff;
+  --muted:#94a3b8;
+  --gold:#ffc857;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  color:#fff;
+  min-height:100vh;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+.hidden{display:none!important}
+
+/* HEADER */
+header{
+  height:70px;
+  background:#0b101b;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+  padding:0 24px;
+  position:sticky;
+  top:0;
+  z-index:100;
+}
+.logo{
+  color:var(--blue);
+  font-size:25px;
+  font-weight:900;
+  letter-spacing:1px;
+  white-space:nowrap;
+}
+.header-right{display:flex;align-items:center;gap:12px}
+.header-link,.icon-btn{
+  border:1px solid var(--border);
+  background:var(--card);
+  color:white;
+  padding:10px 14px;
+  border-radius:9px;
+}
+.icon-btn{font-size:19px}
+.menu-btn{display:none}
+
+/* LAYOUT */
+.app-layout{
+  display:grid;
+  grid-template-columns:245px minmax(0,1fr);
+  max-width:1600px;
+  margin:auto;
+  min-height:calc(100vh - 70px);
+}
+.sidebar{
+  background:#0b101a;
+  border-left:1px solid var(--border);
+  padding:24px 15px;
+  min-height:100%;
+}
+.side-title{
+  color:#64748b;
+  font-size:12px;
+  margin:20px 12px 10px;
+}
+.side-link{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:12px;
+  border-radius:9px;
+  color:#cbd5e1;
+  margin:4px 0;
+  transition:.2s;
+}
+.side-link:hover,.side-link.active{
+  background:#10283b;
+  color:var(--blue);
+}
+.side-link span:first-child{width:23px;text-align:center;font-size:18px}
+.main{min-width:0;padding:24px}
+
+/* SEARCH */
+.search-wrap{
+  display:flex;
+  gap:10px;
+  margin-bottom:22px;
+}
+.search-box{position:relative;flex:1}
+.search-box input{
+  width:100%;
+  background:var(--panel);
+  color:white;
+  border:1px solid var(--border);
+  border-radius:11px;
+  padding:15px 45px 15px 15px;
+  outline:none;
+}
+.search-box input:focus{border-color:var(--blue)}
+.search-symbol{
+  position:absolute;
+  right:15px;
+  top:50%;
+  transform:translateY(-50%);
+  color:var(--muted);
+}
+.search-wrap button{
+  background:#087fc4;
+  color:white;
+  border:0;
+  padding:0 20px;
+  border-radius:10px;
 }
 
-body {
-    font-family: Arial, sans-serif;
-    background: #080b12;
-    color: #fff;
+/* HERO SLIDER */
+.hero{
+  min-height:310px;
+  border:1px solid var(--border);
+  border-radius:17px;
+  overflow:hidden;
+  position:relative;
+  display:flex;
+  align-items:center;
+  background:linear-gradient(90deg,#080b12 5%,#0b1725 65%,#102d43);
+  margin-bottom:32px;
+}
+.hero-image{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  opacity:.38;
+}
+.hero-overlay{
+  position:absolute;
+  inset:0;
+  background:linear-gradient(90deg,#080b12 8%,#080b12c9 48%,transparent 100%);
+}
+.hero-content{
+  position:relative;
+  z-index:2;
+  padding:35px;
+  max-width:650px;
+}
+.hero-label{
+  display:inline-block;
+  background:#087fc4;
+  color:white;
+  border-radius:5px;
+  padding:6px 10px;
+  font-size:12px;
+  margin-bottom:15px;
+}
+.hero h1{font-size:36px;margin-bottom:12px}
+.hero p{color:#cbd5e1;line-height:1.8;margin-bottom:20px}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap}
+.primary-btn,.secondary-btn{
+  border:0;
+  border-radius:8px;
+  padding:12px 19px;
+  font-weight:bold;
+}
+.primary-btn{background:var(--blue);color:#00111b}
+.secondary-btn{background:#26364d;color:white}
+.hero-dots{
+  position:absolute;
+  bottom:17px;
+  left:25px;
+  z-index:3;
+  display:flex;
+  gap:7px;
+}
+.hero-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:#64748b;border:0;
+}
+.hero-dot.active{width:24px;border-radius:8px;background:var(--blue)}
+
+/* SECTIONS */
+.section{margin:30px 0}
+.section-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:17px;
+}
+.section-head h2{font-size:21px}
+.section-head h2:before{
+  content:"";
+  display:inline-block;
+  width:4px;height:22px;
+  background:var(--blue);
+  border-radius:5px;
+  margin-left:10px;
+  vertical-align:middle;
+}
+.section-more{color:var(--blue);font-size:13px}
+.filters{
+  display:flex;
+  gap:9px;
+  flex-wrap:wrap;
+  margin-bottom:18px;
+}
+.filters select{
+  background:var(--panel);
+  color:white;
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:10px;
+  min-width:130px;
+}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(155px,1fr));
+  gap:17px;
+}
+.card{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:11px;
+  overflow:hidden;
+  position:relative;
+  transition:.2s;
+  cursor:pointer;
+  min-width:0;
+}
+.card:hover{
+  transform:translateY(-5px);
+  border-color:var(--blue);
+}
+.poster-wrap{position:relative}
+.poster{
+  width:100%;
+  height:225px;
+  object-fit:cover;
+  display:block;
+  background:#172235;
+}
+.card-badge{
+  position:absolute;
+  top:9px;
+  right:9px;
+  background:#087fc4;
+  padding:5px 8px;
+  font-size:11px;
+  border-radius:5px;
+}
+.fav-btn{
+  position:absolute;
+  top:8px;
+  left:8px;
+  width:31px;height:31px;
+  border:0;
+  border-radius:50%;
+  background:#080b12c9;
+  color:white;
+  font-size:17px;
+}
+.fav-btn.selected{color:#ff526b}
+.card-info{padding:11px}
+.card-info h3{
+  font-size:14px;
+  line-height:1.6;
+  margin-bottom:6px;
+  min-height:42px;
+}
+.card-info p{font-size:12px;color:var(--muted)}
+.card-meta{
+  display:flex;
+  justify-content:space-between;
+  gap:5px;
+  margin-top:9px;
+  color:#a9bacd;
+  font-size:11px;
+}
+.rating{color:var(--gold)}
+.status{
+  text-align:center;
+  color:var(--muted);
+  padding:25px;
+  grid-column:1/-1;
 }
 
-header {
-    background: #0d111c;
-    border-bottom: 1px solid #1b2638;
-    padding: 15px 20px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 15px;
-    position: sticky;
-    top: 0;
-    z-index: 100;
+/* HORIZONTAL STRIP */
+.horizontal-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+  gap:12px;
+}
+.horizontal-card{
+  display:flex;
+  gap:13px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  padding:10px;
+  border-radius:10px;
+  cursor:pointer;
+}
+.horizontal-card img{
+  width:75px;height:100px;
+  object-fit:cover;border-radius:6px;
+}
+.horizontal-card h3{font-size:14px;margin:7px 0}
+.horizontal-card p{font-size:12px;color:var(--muted);line-height:1.7}
+
+/* PERSONAL LISTS */
+.empty-state{
+  background:var(--panel);
+  border:1px dashed #334155;
+  padding:25px;
+  border-radius:10px;
+  text-align:center;
+  color:var(--muted);
+}
+.local-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.local-actions button{
+  border:1px solid var(--border);
+  color:white;
+  background:var(--card);
+  padding:9px 13px;
+  border-radius:8px;
 }
 
-.logo {
-    color: #00b7ff;
-    font-size: 25px;
-    font-weight: bold;
-    text-decoration: none;
+/* ONLINE SEARCH */
+#katroOnlineSearch{
+  margin-top:35px;
+  padding-top:20px;
+  border-top:1px solid var(--border);
 }
+.loading{color:var(--blue);padding:15px;text-align:center}
 
-nav {
-    display: flex;
-    gap: 8px;
+/* FOOTER */
+footer{
+  border-top:1px solid var(--border);
+  padding:28px 15px;
+  text-align:center;
+  color:#64748b;
+  line-height:2;
 }
+.footer-logo{font-size:23px;color:var(--blue);font-weight:bold}
 
-nav a {
-    color: white;
-    text-decoration: none;
-    background: #111827;
-    padding: 9px 14px;
-    border-radius: 8px;
+/* MOBILE */
+@media(max-width:900px){
+  .app-layout{grid-template-columns:1fr}
+  .sidebar{
+    display:none;
+    position:fixed;
+    top:70px;right:0;bottom:0;
+    width:260px;
+    z-index:120;
+    overflow:auto;
+    box-shadow:0 0 0 100vmax #0009;
+  }
+  .sidebar.open{display:block}
+  .menu-btn{display:block}
 }
-
-nav a:hover {
-    background: #1687d9;
-}
-
-.search {
-    width: 92%;
-    max-width: 1000px;
-    margin: 25px auto;
-}
-
-.search input {
-    width: 100%;
-    padding: 15px;
-    border: 1px solid #1b2638;
-    outline: 0;
-    border-radius: 10px;
-    background: #111827;
-    color: white;
-    font-size: 16px;
-}
-
-.hero {
-    width: 92%;
-    max-width: 1100px;
-    margin: 20px auto;
-    padding: 40px 20px;
-    background: #0d111c;
-    border: 1px solid #1b2638;
-    border-radius: 15px;
-    text-align: center;
-}
-
-.hero h1 {
-    color: #00b7ff;
-    font-size: 32px;
-    margin-bottom: 10px;
-}
-
-.hero p {
-    color: #94a3b8;
-}
-
-.container {
-    width: 92%;
-    max-width: 1200px;
-    margin: 30px auto;
-}
-
-.title {
-    color: #00b7ff;
-    margin-bottom: 20px;
-}
-
-.grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-    gap: 18px;
-}
-
-.card {
-    background: #0d111c;
-    border: 1px solid #1b2638;
-    border-radius: 12px;
-    overflow: hidden;
-    text-decoration: none;
-    color: white;
-    transition: .2s;
-}
-
-.card:hover {
-    transform: translateY(-5px);
-    border-color: #00b7ff;
-}
-
-.poster {
-    width: 100%;
-    height: 240px;
-    object-fit: cover;
-    display: block;
-    background: #111827;
-}
-
-.card-info {
-    padding: 12px;
-}
-
-.card-info h3 {
-    font-size: 16px;
-    margin-bottom: 6px;
-}
-
-.card-info p {
-    color: #94a3b8;
-    font-size: 13px;
-}
-
-.loading {
-    text-align: center;
-    padding: 25px;
-    color: #38b5ff;
-}
-
-.social-section {
-    margin-top: 25px;
-    padding: 25px 10px;
-    border-top: 1px solid #1b2638;
-    text-align: center;
-}
-
-.social-section h3 {
-    color: #00b7ff;
-    margin-bottom: 25px;
-}
-
-.social-links {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 45px;
-    flex-wrap: wrap;
-}
-
-.social-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-    text-decoration: none;
-    color: white;
-    transition: .2s;
-}
-
-.social-item:hover {
-    transform: translateY(-5px);
-}
-
-.social-icon {
-    width: 55px;
-    height: 55px;
-}
-
-.tiktok-icon {
-    fill: white;
-}
-
-.youtube-icon {
-    fill: #ff0033;
-}
-
-.social-name {
-    font-size: 16px;
-    font-weight: bold;
-}
-
-.social-url {
-    color: #00b7ff;
-    font-size: 13px;
-}
-
-footer {
-    text-align: center;
-    color: #64748b;
-    padding: 30px 15px;
-}
-
-@media(max-width:600px) {
-    header {
-        flex-direction: column;
-    }
-
-    .grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 12px;
-    }
-
-    .poster {
-        height: 220px;
-    }
+@media(max-width:600px){
+  header{padding:0 13px;height:62px}
+  .logo{font-size:21px}
+  .header-link{padding:9px;font-size:12px}
+  .sidebar{top:62px}
+  .main{padding:14px}
+  .hero{min-height:275px}
+  .hero-content{padding:22px}
+  .hero h1{font-size:27px}
+  .hero p{font-size:13px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+  .poster{height:205px}
+  .section-head h2{font-size:18px}
+  .search-wrap button{padding:0 13px}
 }
 </style>
 </head>
@@ -238,161 +396,504 @@ footer {
 <body>
 
 <header>
-    <a href="index.html" class="logo">KATRO Anime</a>
-
-    <nav>
-        <a href="index.html">الرئيسية</a>
-        <a href="index.html">الأنمي</a>
-    </nav>
+  <div style="display:flex;align-items:center;gap:12px">
+    <button class="icon-btn menu-btn" id="menuBtn" aria-label="القائمة">☰</button>
+    <a href="index.html" class="logo">KATRO ANIME</a>
+  </div>
+  <div class="header-right">
+    <a class="header-link" href="#allAnime">اكتشف الأنمي</a>
+    <button class="icon-btn" id="headerFav" title="قائمتي">♡</button>
+  </div>
 </header>
 
-<div class="search">
-    <input id="search" type="text" placeholder="ابحث عن الأنمي...">
-</div>
+<div class="app-layout">
 
-<section class="hero">
-    <h1>KATRO Anime</h1>
-    <p>أفضل الأنميات في مكان واحد</p>
-</section>
+<aside class="sidebar" id="sidebar">
+  <div class="side-title">القائمة الرئيسية</div>
+  <a class="side-link active" href="#home"><span>⌂</span> الرئيسية</a>
+  <a class="side-link" href="#allAnime"><span>▦</span> قائمة الأنمي</a>
+  <a class="side-link" href="#newAnime"><span>✦</span> أحدث الإضافات</a>
+  <a class="side-link" href="#newAnime"><span>▶</span> الحلقات الجديدة</a>
 
-<div class="container">
-    <h2 class="title">جميع الأنميات</h2>
+  <div class="side-title">مكتبتي</div>
+  <a class="side-link" href="#favorites"><span>♡</span> قائمتي / المفضلة</a>
+  <a class="side-link" href="#history"><span>◷</span> آخر المشاهدات</a>
 
-    <div id="animeGrid" class="grid">
-        <div class="loading">جاري تحميل الأنميات...</div>
+  <div class="side-title">حسابي</div>
+  <a class="side-link" href="#malPanel"><span>👤</span> حساب MyAnimeList</a>
+  <a class="side-link" href="#statistics"><span>▤</span> الإحصائيات</a>
+
+  <div class="side-title">KATRO</div>
+  <a class="side-link" href="#footer"><span>⚙</span> الإعدادات والتواصل</a>
+</aside>
+
+<main class="main" id="home">
+
+  <div class="search-wrap">
+    <div class="search-box">
+      <span class="search-symbol">⌕</span>
+      <input id="search" type="search" placeholder="ابحث عن اسم الأنمي..." autocomplete="off">
     </div>
-</div>
+    <button id="searchButton">بحث</button>
+  </div>
 
-<footer>
+  <!-- HERO SLIDER -->
+  <section class="hero" id="hero">
+    <img class="hero-image" id="heroImage" alt="" loading="eager">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <span class="hero-label">KATRO FEATURED</span>
+      <h1 id="heroTitle">KATRO Anime</h1>
+      <p id="heroDescription">اكتشف عالم الأنمي في مكان واحد.</p>
+      <div class="hero-actions">
+        <button class="primary-btn" id="heroOpen">اكتشف الآن</button>
+        <button class="secondary-btn" id="heroFavorite">♡ أضف إلى قائمتي</button>
+      </div>
+    </div>
+    <div class="hero-dots" id="heroDots"></div>
+  </section>
 
-    <div class="social-section">
-        <h3>تابع KATRO Anime</h3>
+  <!-- NEW ADDITIONS -->
+  <section class="section" id="newAnime">
+    <div class="section-head">
+      <h2>أحدث الإضافات</h2>
+      <a href="#allAnime" class="section-more">عرض الكل ←</a>
+    </div>
+    <div class="horizontal-grid" id="newGrid">
+      <div class="status">جاري تحميل الأنميات...</div>
+    </div>
+  </section>
 
-        <div class="social-links">
+  <!-- ALL ANIME -->
+  <section class="section" id="allAnime">
+    <div class="section-head">
+      <h2>جميع الأنميات</h2>
+      <span class="section-more" id="animeCount"></span>
+    </div>
 
-            <a class="social-item"
-               href="https://www.tiktok.com/@katro10k"
-               target="_blank"
-               rel="noopener noreferrer">
+    <div class="filters">
+      <select id="typeFilter">
+        <option value="all">جميع الأعمال</option>
+        <option value="withSeasons">الأعمال ذات المواسم</option>
+        <option value="withoutSeasons">الأعمال الأخرى</option>
+      </select>
+      <select id="sortFilter">
+        <option value="default">الترتيب الافتراضي</option>
+        <option value="az">الاسم: أ - ي</option>
+        <option value="za">الاسم: ي - أ</option>
+        <option value="episodes">عدد الحلقات</option>
+      </select>
+    </div>
 
-                <svg class="social-icon tiktok-icon"
-                     viewBox="0 0 24 24"
-                     xmlns="http://www.w3.org/2000/svg">
-                    <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.5v13.67a2.9 2.9 0 0 1-2.9 2.9 2.9 2.9 0 0 1-2.9-2.9 2.9 2.9 0 0 1 2.9-2.9c.28 0 .55.04.8.12V9.32a6.4 6.4 0 00-.8-.05A6.4 6.4 0 0 0 3 15.67a6.4 6.4 0 0 0 6.42 6.4 6.4 6.4 0 0 0 6.4-6.4V9.1a8.2 8.2 0 0 0 4.8 1.54V7.13a4.8 4.8 0 0 1-1.03-.44z"/>
-                </svg>
+    <div class="grid" id="animeGrid">
+      <div class="status">جاري تحميل الأنميات...</div>
+    </div>
+  </section>
 
-                <span class="social-name">TikTok</span>
-                <span class="social-url">@katro10k</span>
-            </a>
+  <!-- FAVORITES -->
+  <section class="section" id="favorites">
+    <div class="section-head"><h2>قائمتي / المفضلة</h2></div>
+    <div class="grid" id="favoritesGrid">
+      <div class="empty-state">لم تضف أي أنمي إلى قائمتك بعد.</div>
+    </div>
+  </section>
 
-            <a class="social-item"
-               href="https://youtube.com/@katro10k"
-               target="_blank"
-               rel="noopener noreferrer">
+  <!-- HISTORY -->
+  <section class="section" id="history">
+    <div class="section-head"><h2>آخر المشاهدات</h2></div>
+    <div class="grid" id="historyGrid">
+      <div class="empty-state">لا توجد مشاهدات مسجلة حتى الآن.</div>
+    </div>
+    <div class="local-actions">
+      <button id="clearHistory">مسح سجل المشاهدة</button>
+    </div>
+  </section>
 
-                <svg class="social-icon youtube-icon"
-                     viewBox="0 0 24 24"
-                     xmlns="http://www.w3.org/2000/svg">
-                    <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6z"/>
-                </svg>
-
-                <span class="social-name">YouTube</span>
-                <span class="social-url">@katro10k</span>
-            </a>
-
+  <!-- STATISTICS -->
+  <section class="section" id="statistics">
+    <div class="section-head"><h2>إحصائياتي</h2></div>
+    <div class="horizontal-grid">
+      <div class="horizontal-card">
+        <div>
+          <h3 id="statAnime">0</h3>
+          <p>عدد الأنميات في المكتبة</p>
         </div>
+      </div>
+      <div class="horizontal-card">
+        <div>
+          <h3 id="statFav">0</h3>
+          <p>الأنميات في قائمتي</p>
+        </div>
+      </div>
+      <div class="horizontal-card">
+        <div>
+          <h3 id="statHistory">0</h3>
+          <p>آخر المشاهدات المسجلة</p>
+        </div>
+      </div>
     </div>
+  </section>
 
-    © 2026 KATRO Anime
+</main>
+</div>
+
+<footer id="footer">
+  <div class="footer-logo">KATRO ANIME</div>
+  <p>© 2026 KATRO Anime</p>
+  <p>تابعنا على منصات التواصل</p>
+  <div class="local-actions" style="justify-content:center">
+    <a class="header-link" href="https://www.tiktok.com/@katro10k" target="_blank" rel="noopener noreferrer">TikTok @katro10k</a>
+    <a class="header-link" href="https://youtube.com/@katro10k" target="_blank" rel="noopener noreferrer">YouTube @katro10k</a>
+    <a class="header-link" href="https://github.com/katro-anime/anime_katro" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+  <p>تطوير: Katro 10k</p>
 </footer>
 
+<!-- KEEP ORIGINAL PROJECT SCRIPTS -->
 <script src="./anime-data.js"></script>
 <script src="./anime-search.js"></script>
+
 <script>
-document.addEventListener("DOMContentLoaded", function() {
+"use strict";
 
-    const grid = document.getElementById("animeGrid");
-    const search = document.getElementById("search");
+document.addEventListener("DOMContentLoaded",function(){
 
-    function makeCard(name) {
+  const $=id=>document.getElementById(id);
+  const FAVORITES_KEY="KATRO_ANIME_FAVORITES_V1";
+  const HISTORY_KEY="KATRO_ANIME_HISTORY_V1";
 
-        const anime = getAnime(name);
+  let currentHeroIndex=0;
+  let heroItems=[];
+  let allNames=[];
+  let currentResults=[];
 
-        if (!anime) return null;
+  function readStore(key){
+    try{
+      const value=JSON.parse(localStorage.getItem(key)||"[]");
+      return Array.isArray(value)?value:[];
+    }catch(e){return [];}
+  }
 
-        const card = document.createElement("a");
-        card.className = "card";
-        card.href = "anime.html?name=" + encodeURIComponent(name);
+  function writeStore(key,value){
+    try{localStorage.setItem(key,JSON.stringify(value));}
+    catch(e){console.warn("KATRO storage:",e);}
+  }
 
-        const img = document.createElement("img");
-        img.className = "poster";
-        img.alt = name;
-        img.loading = "lazy";
+  function getFavorites(){return readStore(FAVORITES_KEY);}
+  function getHistory(){return readStore(HISTORY_KEY);}
 
-        if (anime.cover) {
-            img.src = anime.cover;
-        }
+  function getAnimeSafe(name){
+    try{return getAnime(name);}
+    catch(e){return null;}
+  }
 
-        const info = document.createElement("div");
-        info.className = "card-info";
+  function getCover(name){
+    const anime=getAnimeSafe(name);
+    return anime?.cover||"";
+  }
 
-        const title = document.createElement("h3");
-        title.textContent = anime.title;
+  function getEpisodeCount(name){
+    const anime=getAnimeSafe(name);
+    return Number(anime?.totalEpisodes||0);
+  }
 
-        const seasons = document.createElement("p");
-        seasons.textContent = (anime.seasons || []).length + " موسم";
+  function getSeasonCount(name){
+    const anime=getAnimeSafe(name);
+    return Array.isArray(anime?.seasons)?anime.seasons.length:0;
+  }
 
-        info.appendChild(title);
-        info.appendChild(seasons);
+  function makeCard(name){
+    const anime=getAnimeSafe(name);
+    if(!anime)return null;
 
-        card.appendChild(img);
-        card.appendChild(info);
+    const card=document.createElement("article");
+    card.className="card";
+    card.dataset.name=name;
 
-        return card;
-    }
+    const posterWrap=document.createElement("div");
+    posterWrap.className="poster-wrap";
 
-    function render(names) {
+    const img=document.createElement("img");
+    img.className="poster";
+    img.alt=anime.title||name;
+    img.loading="lazy";
+    img.src=anime.cover||"";
+    img.onerror=()=>{img.style.opacity=".15";};
 
-        grid.innerHTML = "";
+    const badge=document.createElement("span");
+    badge.className="card-badge";
+    badge.textContent="ANIME";
 
-        if (!names.length) {
-            grid.innerHTML = "<p>لا توجد نتائج.</p>";
-            return;
-        }
-
-        names.forEach(name => {
-            const card = makeCard(name);
-            if (card) grid.appendChild(card);
-        });
-    }
-
-    function searchAnime() {
-
-        const value = search.value.trim().toLowerCase();
-
-        const results = getAnimeNames().filter(name => {
-
-            const anime = getAnime(name);
-
-            return name.toLowerCase().includes(value) ||
-                (anime.title || "").toLowerCase().includes(value);
-        });
-
-        render(results);
-    }
-
-    search.addEventListener("input", searchAnime);
-
-    render(getAnimeNames());
-
-    document.addEventListener("KATRO_DATA_UPDATED", function() {
-        searchAnime();
+    const fav=document.createElement("button");
+    fav.className="fav-btn";
+    fav.type="button";
+    fav.textContent=getFavorites().includes(name)?"♥":"♡";
+    fav.classList.toggle("selected",getFavorites().includes(name));
+    fav.title="إضافة إلى قائمتي";
+    fav.addEventListener("click",e=>{
+      e.stopPropagation();
+      toggleFavorite(name);
     });
+
+    posterWrap.append(img,badge,fav);
+
+    const info=document.createElement("div");
+    info.className="card-info";
+
+    const title=document.createElement("h3");
+    title.textContent=anime.title||name;
+
+    const description=document.createElement("p");
+    description.textContent=getSeasonCount(name)+" موسم";
+
+    const meta=document.createElement("div");
+    meta.className="card-meta";
+
+    const episodes=document.createElement("span");
+    episodes.textContent=getEpisodeCount(name)>0
+      ?getEpisodeCount(name)+" حلقة"
+      :"عدد الحلقات غير محدد";
+
+    const rating=document.createElement("span");
+    rating.className="rating";
+    rating.textContent="KATRO";
+
+    meta.append(episodes,rating);
+    info.append(title,description,meta);
+    card.append(posterWrap,info);
+
+    card.addEventListener("click",()=>openAnime(name));
+    return card;
+  }
+
+  function makeHorizontalCard(name){
+    const anime=getAnimeSafe(name);
+    if(!anime)return null;
+
+    const card=document.createElement("article");
+    card.className="horizontal-card";
+
+    const img=document.createElement("img");
+    img.src=anime.cover||"";
+    img.alt=anime.title||name;
+    img.loading="lazy";
+
+    const info=document.createElement("div");
+    const title=document.createElement("h3");
+    title.textContent=anime.title||name;
+
+    const desc=document.createElement("p");
+    desc.textContent=
+      getSeasonCount(name)+" موسم • "+
+      (getEpisodeCount(name)>0?getEpisodeCount(name)+" حلقة":"عدد الحلقات غير محدد");
+
+    info.append(title,desc);
+    card.append(img,info);
+    card.addEventListener("click",()=>openAnime(name));
+    return card;
+  }
+
+  function openAnime(name){
+    const history=getHistory().filter(x=>x!==name);
+    history.unshift(name);
+    writeStore(HISTORY_KEY,history.slice(0,30));
+    location.href="anime.html?name="+encodeURIComponent(name);
+  }
+
+  function toggleFavorite(name){
+    let favorites=getFavorites();
+    if(favorites.includes(name)){
+      favorites=favorites.filter(x=>x!==name);
+    }else{
+      favorites.unshift(name);
+    }
+    writeStore(FAVORITES_KEY,favorites);
+    renderFavorites();
+    renderAnime(currentResults);
+    updateStats();
+    renderHero();
+  }
+
+  function renderGrid(target,names,emptyText){
+    const box=$(target);
+    box.replaceChildren();
+
+    if(!names.length){
+      const empty=document.createElement("div");
+      empty.className="empty-state";
+      empty.textContent=emptyText;
+      box.appendChild(empty);
+      return;
+    }
+
+    names.forEach(name=>{
+      const card=makeCard(name);
+      if(card)box.appendChild(card);
+    });
+  }
+
+  function renderFavorites(){
+    renderGrid("favoritesGrid",getFavorites(),"لم تضف أي أنمي إلى قائمتك بعد.");
+  }
+
+  function renderHistory(){
+    renderGrid("historyGrid",getHistory(),"لا توجد مشاهدات مسجلة حتى الآن.");
+  }
+
+  function renderNew(){
+    const box=$("newGrid");
+    box.replaceChildren();
+
+    // ترتيب قاعدة البيانات الأصلي محفوظ كما هو.
+    allNames.slice(0,8).forEach(name=>{
+      const card=makeHorizontalCard(name);
+      if(card)box.appendChild(card);
+    });
+  }
+
+  function applyFilters(){
+    const query=$("search").value.trim().toLowerCase();
+    const type=$("typeFilter").value;
+    const sort=$("sortFilter").value;
+
+    let names=allNames.filter(name=>{
+      const anime=getAnimeSafe(name);
+      if(!anime)return false;
+
+      const matchesName=
+        name.toLowerCase().includes(query)||
+        String(anime.title||"").toLowerCase().includes(query);
+
+      const seasons=getSeasonCount(name);
+      const matchesType=
+        type==="all"||
+        (type==="withSeasons"&&seasons>0)||
+        (type==="withoutSeasons"&&seasons===0);
+
+      return matchesName&&matchesType;
+    });
+
+    if(sort==="az")names.sort((a,b)=>a.localeCompare(b));
+    if(sort==="za")names.sort((a,b)=>b.localeCompare(a));
+    if(sort==="episodes")names.sort((a,b)=>getEpisodeCount(b)-getEpisodeCount(a));
+
+    currentResults=names;
+    renderGrid("animeGrid",names,"لا توجد نتائج مطابقة.");
+    $("animeCount").textContent=names.length+" عمل";
+  }
+
+  function renderHero(){
+    heroItems=allNames.filter(name=>getCover(name)).slice(0,5);
+
+    if(!heroItems.length){
+      $("heroTitle").textContent="KATRO Anime";
+      $("heroDescription").textContent="اكتشف عالم الأنمي في مكان واحد.";
+      $("heroImage").removeAttribute("src");
+      return;
+    }
+
+    if(currentHeroIndex>=heroItems.length)currentHeroIndex=0;
+
+    const name=heroItems[currentHeroIndex];
+    const anime=getAnimeSafe(name);
+
+    $("heroTitle").textContent=anime?.title||name;
+    $("heroDescription").textContent=
+      "اكتشف "+name+" والمزيد من عالم الأنمي مع KATRO.";
+
+    $("heroImage").src=anime?.cover||"";
+    $("heroOpen").onclick=()=>openAnime(name);
+    $("heroFavorite").onclick=()=>toggleFavorite(name);
+    $("heroFavorite").textContent=
+      getFavorites().includes(name)?"♥ في قائمتي":"♡ أضف إلى قائمتي";
+
+    const dots=$("heroDots");
+    dots.replaceChildren();
+
+    heroItems.forEach((item,index)=>{
+      const dot=document.createElement("button");
+      dot.className="hero-dot"+(index===currentHeroIndex?" active":"");
+      dot.setAttribute("aria-label","الشريحة "+(index+1));
+      dot.onclick=()=>{
+        currentHeroIndex=index;
+        renderHero();
+      };
+      dots.appendChild(dot);
+    });
+  }
+
+  function updateStats(){
+    $("statAnime").textContent=allNames.length;
+    $("statFav").textContent=getFavorites().length;
+    $("statHistory").textContent=getHistory().length;
+  }
+
+  // SEARCH: local database and online engine
+  $("search").addEventListener("input",applyFilters);
+  $("searchButton").addEventListener("click",applyFilters);
+  $("typeFilter").addEventListener("change",applyFilters);
+  $("sortFilter").addEventListener("change",applyFilters);
+
+  $("clearHistory").addEventListener("click",()=>{
+    if(confirm("هل تريد مسح سجل المشاهدة؟")){
+      writeStore(HISTORY_KEY,[]);
+      renderHistory();
+      updateStats();
+    }
+  });
+
+  $("headerFav").addEventListener("click",()=>{
+    $("favorites").scrollIntoView({behavior:"smooth"});
+  });
+
+  // MOBILE SIDEBAR
+  $("menuBtn").addEventListener("click",()=>{
+    $("sidebar").classList.toggle("open");
+  });
+
+  document.querySelectorAll(".side-link").forEach(link=>{
+    link.addEventListener("click",()=>{
+      document.querySelectorAll(".side-link").forEach(x=>x.classList.remove("active"));
+      link.classList.add("active");
+      $("sidebar").classList.remove("open");
+    });
+  });
+
+  // INITIAL DATA
+  try{
+    allNames=getAnimeNames();
+  }catch(e){
+    allNames=[];
+  }
+
+  renderNew();
+  applyFilters();
+  renderFavorites();
+  renderHistory();
+  renderHero();
+  updateStats();
+
+  // Update when AniList finishes loading covers
+  document.addEventListener("KATRO_DATA_UPDATED",()=>{
+    renderNew();
+    applyFilters();
+    renderHero();
+    renderFavorites();
+    renderHistory();
+  });
+
+  // Slider controls
+  setInterval(()=>{
+    if(heroItems.length>1){
+      currentHeroIndex=(currentHeroIndex+1)%heroItems.length;
+      renderHero();
+    }
+  },6500);
 
 });
 </script>
 
-<!-- ربط تسجيل الدخول بحساب MyAnimeList -->
+<!-- MyAnimeList account integration remains enabled -->
 <script src="./mal.js"></script>
 
 </body>
