@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b12">
+<title>تفاصيل الأنمي | KATRO Anime</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080b12;color:#fff;font-family:Arial,sans-serif}a{color:inherit;text-decoration:none}
+header{height:64px;background:#0d1421;border-bottom:1px solid #1b2638;display:flex;align-items:center;justify-content:space-between;padding:0 max(16px,calc((100% - 1100px)/2))}
+.logo{font-size:22px;font-weight:900;color:#00b7ff}.home,.action{background:#087fc4;color:#fff;padding:10px 15px;border-radius:9px}
+main{max-width:1100px;margin:auto;padding:22px 16px}
+.hero{display:flex;gap:22px;align-items:flex-start;background:#101827;border:1px solid #1b2638;border-radius:16px;padding:18px;flex-wrap:wrap}
+.poster{width:205px;height:290px;object-fit:cover;border-radius:10px;background:#18263a}
+.info{flex:1;min-width:220px}.info h1{margin:0 0 12px;color:#38b5ff}.description{color:#c4cedc;line-height:1.9;white-space:pre-line}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.tag{background:#1b2b40;color:#cfeaff;padding:7px 10px;border-radius:7px;font-size:12px}
+h2{font-size:20px;margin:28px 0 14px;color:#38b5ff}.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.link{display:block;background:#132238;border:1px solid #263d59;padding:14px;border-radius:10px;text-align:center}.link:hover{border-color:#00b7ff}
+.episodes{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:10px}
+.episode{background:#111c2c;border:1px solid #20344d;border-radius:10px;padding:12px;text-align:center}
+.episode small{display:block;color:#9eb0c5;margin-top:6px;line-height:1.5}
+.notice{background:#172438;color:#cbd5e1;padding:14px;border-radius:10px;line-height:1.8}
+.state{padding:18px;color:#aabbd0;background:#101827;border-radius:10px}
+@media(max-width:600px){.poster{width:135px;height:195px}.hero{gap:14px;padding:13px}.info h1{font-size:20px}}
+</style>
+</head>
+<body>
+<header><a class="logo" href="index.html">KATRO Anime</a><a class="home" href="index.html">الرئيسية</a></header>
+<main><div id="content" class="state">جاري تحميل معلومات الأنمي...</div></main>
+<script>
+"use strict";
+const API="https://katro-anime-engine.onrender.com";
+const id=new URLSearchParams(location.search).get("id");
+const root=document.getElementById("content");
+function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;}
+function safeLink(raw,label,detail){
+ try{const u=new URL(raw);if(u.protocol!=="https:")return null;const a=el("a","link",label);a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";if(detail)a.title=detail;return a;}catch{return null;}
+}
+async function start(){
+ if(!/^\d+$/.test(id||"")){root.textContent="معرّف الأنمي غير صالح.";return;}
+ try{
+  const response=await fetch(API+"/anime/"+encodeURIComponent(id));
+  if(!response.ok)throw new Error("تعذر جلب بيانات الأنمي ("+response.status+")");
+  const anime=await response.json();root.replaceChildren();
+  const hero=el("section","hero");
+  const poster=el("img","poster");poster.src=anime.image||"./icon.svg";poster.alt=anime.title||"Anime";poster.onerror=()=>{poster.src="./icon.svg";poster.style.objectFit="contain";};poster.loading="eager";
+  const info=el("div","info");info.append(el("h1","",anime.title||"Anime"));
+  info.append(el("p","description",anime.description||"لا يوجد وصف متاح."));
+  const tags=el("div","tags");
+  [anime.year,anime.format,anime.status,anime.episodes?anime.episodes+" حلقة":null,anime.score?"★ "+anime.score+"/10":null,...(anime.genres||[])].filter(Boolean).forEach(x=>tags.append(el("span","tag",String(x))));
+  info.append(tags);hero.append(poster,info);root.append(hero);
+  const links=el("div","links");
+  (anime.officialLinks||[]).forEach(x=>{const a=safeLink(x.url,x.site||"منصة رسمية");if(a)links.append(a);});
+  (anime.episodeLinks||[]).forEach(x=>{const a=safeLink(x.url,(x.site||"مصدر حلقة")+" — "+(x.title||"مشاهدة"));if(a)links.append(a);});
+  root.append(el("h2","","المشاهدة عبر المنصات المتاحة"));
+  if(links.children.length)root.append(links);else root.append(el("div","notice","لم تتوفر روابط مشاهدة مرتبطة بهذا العمل في بيانات AniList. يمكنك الرجوع لاحقاً بعد تحديث المصادر."));
+  root.append(el("h2","","قائمة الحلقات"));
+  if(anime.malId){
+   try{
+    const er=await fetch(API+"/episodes/"+encodeURIComponent(anime.malId));
+    if(er.ok){
+     const data=await er.json(),box=el("div","episodes");
+     (data.episodes||[]).forEach(ep=>{
+      const item=el("div","episode","الحلقة "+ep.number);
+      if(ep.title)item.append(el("small","",ep.title));
+      if(ep.url){const a=safeLink(ep.url,"تفاصيل الحلقة");if(a){a.className="link";item.append(a);}}
+      box.append(item);
+     });
+     root.append(box);
+     if(!box.children.length)root.append(el("div","notice","لم تتوفر قائمة حلقات لهذا العمل حالياً."));
+    }else root.append(el("div","notice","تعذر تحميل قائمة الحلقات حالياً."));
+   }catch{root.append(el("div","notice","تعذر الاتصال بمصدر بيانات الحلقات."));}
+  }else root.append(el("div","notice","لا يتوفر معرّف MyAnimeList لهذا العمل لجلب قائمة الحلقات."));
+  root.append(el("div","notice","المشاهدة والتنزيل: تعرض KATRO روابط المنصات ومصادر الحلقات التي توفرها البيانات. التنزيل دون اتصال يعتمد على ميزة التنزيل داخل المنصة المرخّصة نفسها؛ لن نعرض روابط تحميل مقرصنة أو أزراراً وهمية."));
+ }catch(error){root.textContent=error.message+" — حاول تحديث الصفحة لاحقاً.";}
+}
+start();
+</script>
+<script src="./pwa.js"></script>
+</body></html>
