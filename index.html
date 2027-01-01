@@ -419,6 +419,7 @@ footer{
 
   <div class="side-title">مكتبتي</div>
   <a class="side-link" href="#favorites"><span>♡</span> قائمتي / المفضلة</a>
+  <a class="side-link" href="#continueWatching"><span>▶</span> متابعة المشاهدة</a>
   <a class="side-link" href="#history"><span>◷</span> آخر المشاهدات</a>
 
   <div class="side-title">حسابي</div>
@@ -503,6 +504,14 @@ footer{
     </div>
   </section>
 
+  <!-- CONTINUE WATCHING -->
+  <section class="section" id="continueWatching">
+    <div class="section-head"><h2>متابعة المشاهدة</h2></div>
+    <div class="horizontal-grid" id="continueGrid">
+      <div class="empty-state">ستظهر هنا الحلقات التي بدأت مشاهدتها.</div>
+    </div>
+  </section>
+
   <!-- HISTORY -->
   <section class="section" id="history">
     <div class="section-head"><h2>آخر المشاهدات</h2></div>
@@ -566,6 +575,7 @@ document.addEventListener("DOMContentLoaded",function(){
   const $=id=>document.getElementById(id);
   const FAVORITES_KEY="KATRO_ANIME_FAVORITES_V1";
   const HISTORY_KEY="KATRO_ANIME_HISTORY_V1";
+  const PROGRESS_KEY="KATRO_WATCH_PROGRESS_V1";
 
   let currentHeroIndex=0;
   let heroItems=[];
@@ -586,6 +596,7 @@ document.addEventListener("DOMContentLoaded",function(){
 
   function getFavorites(){return readStore(FAVORITES_KEY);}
   function getHistory(){return readStore(HISTORY_KEY);}
+  function getProgress(){return readStore(PROGRESS_KEY);}
 
   function getAnimeSafe(name){
     try{return getAnime(name);}
@@ -745,6 +756,37 @@ document.addEventListener("DOMContentLoaded",function(){
     renderGrid("historyGrid",getHistory(),"لا توجد مشاهدات مسجلة حتى الآن.");
   }
 
+  function renderContinue(){
+    const box=$("continueGrid");
+    if(!box)return;
+    box.replaceChildren();
+    const items=getProgress();
+    if(!items.length){
+      const empty=document.createElement("div");
+      empty.className="empty-state";
+      empty.textContent="ستظهر هنا الحلقات التي بدأت مشاهدتها.";
+      box.appendChild(empty);
+      return;
+    }
+    items.forEach(item=>{
+      const card=document.createElement("a");
+      card.className="horizontal-card";
+      card.href=item.href||("watch.html?anime="+encodeURIComponent(item.anime||"")+"&episode="+encodeURIComponent(item.episode||"")+"&season="+encodeURIComponent(item.season||"")+"&seasonName="+encodeURIComponent(item.seasonName||"")+"&sourceAnime="+encodeURIComponent(item.anime||""));
+      const anime=getAnimeSafe(item.anime);
+      if(anime?.cover){
+        const img=document.createElement("img");
+        img.src=anime.cover;img.alt=item.anime||"Anime";img.loading="lazy";
+        card.appendChild(img);
+      }
+      const info=document.createElement("div");
+      const heading=document.createElement("h3");
+      heading.textContent=item.anime||"أنمي";
+      const desc=document.createElement("p");
+      desc.textContent=(item.seasonName?item.seasonName+" • ":"")+"الحلقة "+(item.episode||"؟")+" • متابعة المشاهدة";
+      info.append(heading,desc);card.appendChild(info);box.appendChild(card);
+    });
+  }
+
   function renderNew(){
     const box=$("newGrid");
     box.replaceChildren();
@@ -859,7 +901,9 @@ document.addEventListener("DOMContentLoaded",function(){
   $("clearHistory").addEventListener("click",()=>{
     if(confirm("هل تريد مسح سجل المشاهدة؟")){
       writeStore(HISTORY_KEY,[]);
+      writeStore(PROGRESS_KEY,[]);
       renderHistory();
+      renderContinue();
       updateStats();
     }
   });
@@ -893,6 +937,7 @@ document.addEventListener("DOMContentLoaded",function(){
   applyFilters();
   renderFavorites();
   renderHistory();
+  renderContinue();
   renderHero();
   updateStats();
 
@@ -904,6 +949,7 @@ document.addEventListener("DOMContentLoaded",function(){
     renderHero();
     renderFavorites();
     renderHistory();
+    renderContinue();
   });
 
   // Slider controls
