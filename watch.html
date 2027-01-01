@@ -254,6 +254,30 @@ const list = document.querySelector(".server-list");
 const frame = document.getElementById("videoPlayer");
 
 title.textContent = sourceAnime + " — " + (seasonName ? seasonName + " — " : "") + "الحلقة " + episode;
+try {
+  const progressKey = "KATRO_WATCH_PROGRESS_V1";
+  const historyKey = "KATRO_ANIME_HISTORY_V1";
+  const progress = JSON.parse(localStorage.getItem(progressKey) || "[]");
+  const entry = {
+    anime: sourceAnime,
+    episode: episode,
+    season: season,
+    seasonName: seasonName,
+    href: location.href,
+    updatedAt: Date.now()
+  };
+  const filtered = Array.isArray(progress)
+    ? progress.filter(item => !(item.anime === sourceAnime && item.season === season))
+    : [];
+  filtered.unshift(entry);
+  localStorage.setItem(progressKey, JSON.stringify(filtered.slice(0, 20)));
+  const history = JSON.parse(localStorage.getItem(historyKey) || "[]");
+  const names = Array.isArray(history) ? history.filter(name => name !== sourceAnime) : [];
+  names.unshift(sourceAnime);
+  localStorage.setItem(historyKey, JSON.stringify(names.slice(0, 30)));
+} catch (error) {
+  console.warn("KATRO progress could not be saved:", error);
+}
 description.textContent = "اختر مصدراً رسمياً متاحاً لمشاهدة " + sourceAnime + ".";
 frame.parentElement.style.display = "none";
 
