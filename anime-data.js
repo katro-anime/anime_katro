@@ -275,6 +275,7 @@ function getAnimeNames() {
             anime.format = item.format || anime.format || "";
             anime.year = item.year || anime.year || "";
             anime.anilistId = item.id || anime.anilistId;
+            anime.malId = item.malId || anime.malId;
 
             if (item.episodes > 0) {
 
@@ -345,14 +346,14 @@ function getAnimeNames() {
                 if (!item) continue;
 
                 /* Avoid assigning the same anime to two entries */
-                if (usedIds.has(item.id)) continue;
+                if (item.id && usedIds.has(item.id)) continue;
 
-                usedIds.add(item.id);
+                if (item.id) usedIds.add(item.id);
 
                 output[name] = item;
 
                 await new Promise(function(resolve) {
-                    setTimeout(resolve, 300);
+                    setTimeout(resolve, 400);
                 });
 
             } catch(error) {
