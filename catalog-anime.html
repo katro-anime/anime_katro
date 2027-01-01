@@ -23,7 +23,7 @@ h2{font-size:20px;margin:28px 0 14px;color:#38b5ff}.links{display:grid;grid-temp
 .notice{background:#172438;color:#cbd5e1;padding:14px;border-radius:10px;line-height:1.8}
 .state{padding:18px;color:#aabbd0;background:#101827;border-radius:10px}
 @media(max-width:600px){.poster{width:135px;height:195px}.hero{gap:14px;padding:13px}.info h1{font-size:20px}}
-.related-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:12px;margin:12px 0 24px}.related-card{display:block;background:#101725;border:1px solid #1d3451;border-radius:10px;overflow:hidden;color:#fff;text-decoration:none}.related-card img{width:100%;height:165px;object-fit:cover;display:block}.related-card span{display:block;padding:9px;font-size:12px;line-height:1.5}
+.related-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:12px;margin:12px 0 24px}.related-card{display:block;background:#101725;border:1px solid #1d3451;border-radius:10px;overflow:hidden;color:#fff;text-decoration:none}.related-card img{width:100%;height:165px;object-fit:cover;display:block} .related-card span{display:block;padding:9px;font-size:12px;line-height:1.5}.theme-list{display:grid;gap:9px;margin:12px 0 22px}.theme-link{display:block;background:#101725;border:1px solid #1d3451;border-radius:9px;padding:12px;color:#fff;text-decoration:none}.theme-link small{display:block;color:#a8b8cb;margin-top:5px}
 </style>
 </head>
 <body>
@@ -55,6 +55,25 @@ function renderAnime(anime){
  (anime.episodeLinks||[]).forEach(x=>{const a=safeLink(x.url,(x.site||"مصدر حلقة")+" — "+(x.title||"مشاهدة"));if(a)links.append(a);});
  root.append(el("h2","","المشاهدة عبر المنصات المتاحة"));
  if(links.children.length)root.append(links);else root.append(el("div","notice","لا توجد روابط مشاهدة رسمية متاحة لهذا العمل في البيانات الحالية."));
+ root.append(el("h2","","مقدمات ونهايات الأنمي"));
+ const themeBox=el("div","theme-list");themeBox.append(el("div","notice","جاري تحميل بيانات المقدمات والنهايات..."));root.append(themeBox);
+ if(anime.id){
+  fetch(API+"/themes/"+encodeURIComponent(anime.id)).then(response=>{if(!response.ok)throw new Error("AnimeThemes unavailable");return response.json();}).then(data=>{
+   themeBox.replaceChildren();
+   const records=Array.isArray(data.anime)?data.anime:[];
+   const themes=records.flatMap(record=>(record.animethemes||[]).flatMap(theme=>(theme.animethemeentries||[]).flatMap(entry=>(entry.videos||[]).map(video=>({theme,entry,video})))));
+   themes.forEach(({theme,entry,video})=>{
+    const url=video.link||video.url||"";const a=safeLink(url,(theme.type||"Theme")+" "+(theme.sequence||""));
+    if(!a)return;a.className="theme-link";
+    const song=theme.song?.title||theme.song?.name||"مقطع موسيقي";
+    const artists=(theme.song?.artists||[]).map(x=>x.name).filter(Boolean).join("، ");
+    const meta=el("small","",song+(artists?" — "+artists:"")+(video.tags?.length?" — "+video.tags.join(", "):""));
+    a.append(meta);themeBox.append(a);
+   });
+   if(!themeBox.children.length)themeBox.append(el("div","notice","لا توجد مقدمات أو نهايات مسجلة لهذا الأنمي في قاعدة AnimeThemes."));
+  }).catch(()=>{themeBox.replaceChildren(el("div","notice","تعذر تحميل بيانات AnimeThemes حالياً."));});
+ }else themeBox.replaceChildren(el("div","notice","لا يتوفر معرّف AniList للبحث عن المقدمات والنهايات."));
+
  root.append(el("h2","","قائمة الحلقات"));
  if(anime.malId)loadEpisodes(Number(anime.malId));else root.append(el("div","notice","لا يتوفر معرّف MyAnimeList لهذا العمل لجلب قائمة الحلقات."));
  root.append(el("div","notice","المشاهدة والتنزيل: تعرض KATRO روابط المنصات ومصادر الحلقات المتاحة. التنزيل دون اتصال يعتمد على ميزة التنزيل داخل المنصة المرخّصة نفسها؛ لن نعرض روابط تحميل غير موثوقة."));
