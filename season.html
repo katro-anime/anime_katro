@@ -226,61 +226,47 @@ async function render(){
 
  const episodesArea = document.getElementById("episodes");
 
- async function fetchProviderEpisodes(){
+ async function fetchProviderEpisodes(page){
   const query=season.search||seasonTitle;
   try{
    const searchResponse=await fetch("https://katro-anime-engine.onrender.com/search?q="+encodeURIComponent(query));
-   if(!searchResponse.ok)return [];
+   if(!searchResponse.ok)throw new Error("تعذر البحث عن الأنمي");
    const searchData=await searchResponse.json();
    const results=Array.isArray(searchData.results)?searchData.results:[];
-   const clean=value=>String(value||"").toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");
+   const clean=value=>String(value||"").toLowerCase().replace(/[^\\p{L}\\p{N}]/gu,"");
    const wanted=clean(query);
-   const match=results.find(item=>clean(item.title)===wanted&&item.malId)||
-    results.find(item=>item.malId);
-   if(!match||!match.malId)return [];
-   const episodeResponse=await fetch("https://katro-anime-engine.onrender.com/episodes/"+encodeURIComponent(match.malId));
-   if(!episodeResponse.ok)return [];
+   const match=results.find(item=>clean(item.title)===wanted&&item.malId)||results.find(item=>item.malId);
+   if(!match||!match.malId)return {episodes:[],hasNextPage:false};
+   const episodeResponse=await fetch("https://katro-anime-engine.onrender.com/episodes/"+encodeURIComponent(match.malId)+"?page="+page);
+   if(!episodeResponse.ok)throw new Error("تعذر جلب صفحة الحلقات");
    const episodeData=await episodeResponse.json();
-   return Array.isArray(episodeData.episodes)?episodeData.episodes:[];
-  }catch(error){
-   console.warn("KATRO episode fetch:",error);
-   return [];
-  }
+   return {episodes:Array.isArray(episodeData.episodes)?episodeData.episodes:[],hasNextPage:!!episodeData.hasNextPage};
+  }catch(error){console.warn("KATRO episode fetch:",error);return {episodes:[],hasNextPage:false,error:error.message};}
  }
 
- const providerEpisodes=await fetchProviderEpisodes();
- const episodeItems=providerEpisodes.length
-  ?providerEpisodes
-  :Array.from({length:episodeCount},(_,index)=>({number:index+1,title:"Episode "+(index+1)}));
-
- if(!episodeItems.length){
-  episodesArea.innerHTML =
-   '<div class="message">لم يتم العثور على قائمة حلقات لهذا الموسم حالياً. حاول تحديث الصفحة لاحقاً.</div>';
-  return;
- }
-
- episodeItems.forEach((item,index)=>{
+ const providerData=await fetchProviderEpisodes(1);
+ const providerEpisodes=providerData.episodes;
+ const episodeItems=providerEpisodes.length?providerEpisodes:Array.from({length:episodeCount},(_,index)=>({number:index+1,title:"Episode "+(index+1)}));
+ const rendered=new Set();
+ function appendEpisode(item,index){
   const number=Number(item.number)||index+1;
-  const link=document.createElement("a");
-  link.className="episode";
-  link.href=
-   `watch.html?anime=${encodeURIComponent(watchAnime)}`+
-   `&episode=${number}`+
-   `&season=${encodeURIComponent(season.id)}`+
-   `&seasonName=${encodeURIComponent(season.name)}`+
-   `&sourceAnime=${encodeURIComponent(animeName)}`;
-
-  const label=document.createElement("div");
-  label.textContent=item.title||("Episode "+number);
-  const numberBox=document.createElement("div");
-  numberBox.className="number";
-  numberBox.textContent=number;
-  const action=document.createElement("span");
-  action.className="watch";
-  action.textContent="مشاهدة";
-  link.append(numberBox,label,action);
-  episodesArea.appendChild(link);
- });
+  if(rendered.has(number))return;
+  rendered.add(number);
+  const link=document.createElement("a");link.className="episode";
+  link.href=`watch.html?anime=${encodeURIComponent(watchAnime)}&episode=${number}&season=${encodeURIComponent(season.id)}&seasonName=${encodeURIComponent(season.name)}&sourceAnime=${encodeURIComponent(animeName)}`;
+  const label=document.createElement("div");label.textContent=item.title||("Episode "+number);
+  const numberBox=document.createElement("div");numberBox.className="number";numberBox.textContent=number;
+  const action=document.createElement("span");action.className="watch";action.textContent="مشاهدة";
+  link.append(numberBox,label,action);episodesArea.appendChild(link);
+ }
+ if(!episodeItems.length){episodesArea.innerHTML='<div class="message">لم تتوفر قائمة حلقات لهذا الموسم حالياً. لا نعرض أرقاماً أو روابط غير مؤكدة.</div>';return;}
+ episodeItems.forEach(appendEpisode);
+ if(providerData.hasNextPage){
+  const more=document.createElement("button");more.type="button";more.className="season-link";more.style.cursor="pointer";more.style.border="0";more.textContent="تحميل الحلقات التالية";
+  let nextPage=2,loading=false;
+  more.addEventListener("click",async()=>{if(loading)return;loading=true;more.disabled=true;more.textContent="جاري التحميل...";const next=await fetchProviderEpisodes(nextPage);next.episodes.forEach(appendEpisode);if(next.episodes.length)nextPage++;if(!next.hasNextPage){more.remove();}else{more.disabled=false;more.textContent="تحميل الحلقات التالية";}loading=false;});
+  episodesArea.after(more);
+ }
 }
 
 render();
