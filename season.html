@@ -226,29 +226,61 @@ async function render(){
 
  const episodesArea = document.getElementById("episodes");
 
- if(episodeCount<=0){
+ async function fetchProviderEpisodes(){
+  const query=season.search||seasonTitle;
+  try{
+   const searchResponse=await fetch("https://katro-anime-engine.onrender.com/search?q="+encodeURIComponent(query));
+   if(!searchResponse.ok)return [];
+   const searchData=await searchResponse.json();
+   const results=Array.isArray(searchData.results)?searchData.results:[];
+   const clean=value=>String(value||"").toLowerCase().replace(/[^\\p{L}\\p{N}]/gu,"");
+   const wanted=clean(query);
+   const match=results.find(item=>clean(item.title)===wanted&&item.malId)||
+    results.find(item=>item.malId);
+   if(!match||!match.malId)return [];
+   const episodeResponse=await fetch("https://katro-anime-engine.onrender.com/episodes/"+encodeURIComponent(match.malId));
+   if(!episodeResponse.ok)return [];
+   const episodeData=await episodeResponse.json();
+   return Array.isArray(episodeData.episodes)?episodeData.episodes:[];
+  }catch(error){
+   console.warn("KATRO episode fetch:",error);
+   return [];
+  }
+ }
+
+ const providerEpisodes=await fetchProviderEpisodes();
+ const episodeItems=providerEpisodes.length
+  ?providerEpisodes
+  :Array.from({length:episodeCount},(_,index)=>({number:index+1,title:"Episode "+(index+1)}));
+
+ if(!episodeItems.length){
   episodesArea.innerHTML =
-   '<div class="message">لا توجد حلقات متاحة لهذا الموسم حالياً. ستظهر الحلقات هنا عند إضافتها.</div>';
+   '<div class="message">لم يتم العثور على قائمة حلقات لهذا الموسم حالياً. حاول تحديث الصفحة لاحقاً.</div>';
   return;
  }
 
- for(let i=1;i<=episodeCount;i++){
-  const link = document.createElement("a");
-  link.className = "episode";
-  link.href =
+ episodeItems.forEach((item,index)=>{
+  const number=Number(item.number)||index+1;
+  const link=document.createElement("a");
+  link.className="episode";
+  link.href=
    `watch.html?anime=${encodeURIComponent(watchAnime)}`+
-   `&episode=${i}`+
+   `&episode=${number}`+
    `&season=${encodeURIComponent(season.id)}`+
    `&seasonName=${encodeURIComponent(season.name)}`+
    `&sourceAnime=${encodeURIComponent(animeName)}`;
 
-  link.innerHTML = `
-   <div class="number">${i}</div>
-   <div>Episode ${i}</div>
-   <span class="watch">مشاهدة</span>
-  `;
+  const label=document.createElement("div");
+  label.textContent=item.title||("Episode "+number);
+  const numberBox=document.createElement("div");
+  numberBox.className="number";
+  numberBox.textContent=number;
+  const action=document.createElement("span");
+  action.className="watch";
+  action.textContent="مشاهدة";
+  link.append(numberBox,label,action);
   episodesArea.appendChild(link);
- }
+ });
 }
 
 render();
