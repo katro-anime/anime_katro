@@ -42,6 +42,7 @@ button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}
 </div>
 </section>
 <section class="panel"><h2>مصادر المشاهدة</h2><div id="sources" class="sources"></div><div id="notice" class="notice">جاري فحص مصادر المشاهدة...</div></section>
+<section class="panel"><h2>حالة قواعد البيانات والمزوّدات</h2><div id="providers" class="sources"><span>جاري فحص المزوّدات...</span></div></section>
 </main>
 <script>
 "use strict";
@@ -51,7 +52,7 @@ const animeName=params.get("sourceAnime")||params.get("anime")||"";
 const episode=params.get("episode")||"";
 const anilistId=params.get("id")||params.get("anilistId")||"";
 const title=document.getElementById("title"),description=document.getElementById("description"),notice=document.getElementById("notice");
-const video=document.getElementById("video"),quality=document.getElementById("quality"),server=document.getElementById("server"),download=document.getElementById("download"),sourcesBox=document.getElementById("sources");
+const video=document.getElementById("video"),quality=document.getElementById("quality"),server=document.getElementById("server"),download=document.getElementById("download"),sourcesBox=document.getElementById("sources"),providersBox=document.getElementById("providers");
 let hls=null,dash=null,activeSources=[];
 function safeHttps(raw){try{const u=new URL(raw);return u.protocol==="https:"?u.href:null;}catch{return null;}}
 function normalize(value){return String(value||"").toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");}
