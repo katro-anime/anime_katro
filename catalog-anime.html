@@ -67,7 +67,7 @@ function renderAnime(anime){
     if(!a)return;a.className="theme-link";
     const song=theme.song?.title||theme.song?.name||"مقطع موسيقي";
     const artists=(theme.song?.artists||[]).map(x=>x.name).filter(Boolean).join("، ");
-    const meta=el("small","",song+(artists?" — "+artists:"")+(video.tags?.length?" — "+video.tags.join(", "):""));
+    const tags=Array.isArray(video.tags)?video.tags.join(", "):String(video.tags||"");\n    const meta=el("small","",song+(artists?" — "+artists:"")+(tags?" — "+tags:""));
     a.append(meta);themeBox.append(a);
    });
    if(!themeBox.children.length)themeBox.append(el("div","notice","لا توجد مقدمات أو نهايات مسجلة لهذا الأنمي في قاعدة AnimeThemes."));
