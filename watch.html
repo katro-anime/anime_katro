@@ -222,50 +222,11 @@ allowfullscreen>
 
 </div>
 
-<div class="download-box">
-
-<a
-id="downloadButton"
-class="download-button"
-href="#">
-
-⬇ تحميل الحلقة
-
-</a>
-
-</div>
-
 <div class="servers">
 
 <h2>مصادر المشاهدة المتاحة</h2>
 
-<div class="server-list">
-
-<button class="server" onclick="changeServer(1)">
-Mega ▶
-</button>
-
-<button class="server" onclick="changeServer(2)">
-الخادم 2 ▶
-</button>
-
-<button class="server" onclick="changeServer(3)">
-الخادم 3 ▶
-</button>
-
-<button class="server" onclick="changeServer(4)">
-الخادم 4 ▶
-</button>
-
-<button class="server" onclick="changeServer(5)">
-الخادم 5 ▶
-</button>
-
-<button class="server" onclick="changeServer(6)">
-الخادم 6 ▶
-</button>
-
-</div>
+<div class="server-list" aria-live="polite"></div>
 </div>
 
 </div>
@@ -301,7 +262,7 @@ function showMessage(text) {
   message.textContent = text;
 }
 function normalize(value) {
-  return String(value || "").toLowerCase().replace(/[^\\p{L}\\p{N}]/gu, "");
+  return String(value || "").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 }
 function addLink(item, index) {
   if (!item || !item.url) return;
