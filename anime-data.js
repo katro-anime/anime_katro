@@ -158,7 +158,7 @@ function getAnimeNames() {
     const API = "https://graphql.anilist.co";
 
     /* New cache version */
-    const CACHE_KEY = "KATRO_ANIME_DATA_V8";
+    const CACHE_KEY = "KATRO_ANIME_DATA_V9";
 
     const ALIASES = {
         "Demon Slayer": "Kimetsu no Yaiba",
@@ -303,93 +303,27 @@ function getAnimeNames() {
     ===================================== */
 
     async function searchAnime(name) {
-
         const queryName = ALIASES[name] || name;
-
-        const query = `
-        query {
-            Page(perPage: 15) {
-                media(
-                    search: ${JSON.stringify(queryName)}
-                    type: ANIME
-                    sort: SEARCH_MATCH
-                    isAdult: false
-                ) {
-                    id
-
-                    title {
-                        english
-                        romaji
-                        native
-                    }
-
-                    synonyms
-
-                    episodes
-
-                    coverImage {
-                        extraLarge
-                        large
-                    }
-                    genres
-                    description(asHtml: false)
-                    averageScore
-                    status
-                    format
-                    seasonYear
-                }
-            }
-        }`;
-
-        const response = await fetch(API, {
-
-            method: "POST",
-
-            headers: {
-                "Content-Type": "application/json",
-                "Accept": "application/json"
-            },
-
-            body: JSON.stringify({
-                query: query
-            })
-
-        });
-
-        if (!response.ok) {
-            throw new Error("AniList API error");
-        }
-
-        const json = await response.json();
-
-        const mediaList =
-            json?.data?.Page?.media || [];
-
-        const exact = mediaList.find(function(media) {
-            return matchAnime(name, media);
-        });
-
-        if (!exact) return null;
-
-        return {
-
-            id: exact.id,
-
-            cover:
-                exact.coverImage?.extraLarge ||
-                exact.coverImage?.large ||
-                "",
-
-            episodes: exact.episodes || 0,
-            genres: exact.genres || [],
-            description: exact.description || "",
-            score: exact.averageScore ? exact.averageScore / 10 : null,
-            status: exact.status || "",
-            format: exact.format || "",
-            year: exact.seasonYear || ""
-
-        };
-
+        const query = `query { Page(perPage: 15) { media(search: ${JSON.stringify(queryName)}, type: ANIME, sort: SEARCH_MATCH, isAdult: false) { id title { english romaji native } synonyms episodes coverImage { extraLarge large } genres description(asHtml: false) averageScore status format seasonYear } } }`;
+        try {
+            const response = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify({ query }) });
+            if (!response.ok) throw new Error("AniList HTTP " + response.status);
+            const json = await response.json();
+            const mediaList = json?.data?.Page?.media || [];
+            const exact = mediaList.find(media => matchAnime(name, media));
+            if (exact) return { id: exact.id, cover: exact.coverImage?.extraLarge || exact.coverImage?.large || "", episodes: exact.episodes || 0, genres: exact.genres || [], description: exact.description || "", score: exact.averageScore ? exact.averageScore / 10 : null, status: exact.status || "", format: exact.format || "", year: exact.seasonYear || "" };
+        } catch (error) { console.warn("AniList lookup failed; trying Jikan:", name, error); }
+        try {
+            const url = "https://api.jikan.moe/v4/anime?q=" + encodeURIComponent(queryName) + "&limit=10&sfw=true";
+            const response = await fetch(url, { headers: { "Accept": "application/json" } });
+            if (!response.ok) throw new Error("Jikan HTTP " + response.status);
+            const json = await response.json();
+            const wanted = normalize(name);
+            const list = Array.isArray(json?.data) ? json.data : [];
+            const exact = list.find(item => [item.title, item.title_english, item.title_japanese, ...(item.title_synonyms || [])].some(title => normalize(title) === wanted || normalize(title) === normalize(queryName))) || list[0];
+            if (!exact) return null;
+            return { id: null, malId: exact.mal_id || null, cover: exact.images?.webp?.large_image_url || exact.images?.jpg?.large_image_url || exact.images?.webp?.image_url || "", episodes: exact.episodes || 0, genres: (exact.genres || []).map(item => item.name), description: exact.synopsis || "", score: exact.score || null, status: exact.status || "", format: exact.type || "", year: exact.year || exact.aired?.prop?.from?.year || "" };
+        } catch (error) { console.warn("Jikan lookup failed:", name, error); return null; }
     }
 
     /* =====================================
@@ -465,16 +399,10 @@ function getAnimeNames() {
         try {
 
             const freshData = await loadAll();
-
-            applyData(freshData);
-
-            localStorage.setItem(
-                CACHE_KEY,
-                JSON.stringify({
-                    time: Date.now(),
-                    data: freshData
-                })
-            );
+            const saved = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+            const mergedData = Object.assign({}, saved && saved.data ? saved.data : {}, freshData);
+            applyData(mergedData);
+            localStorage.setItem(CACHE_KEY, JSON.stringify({ time: Date.now(), data: mergedData }));
 
             console.log(
                 "KATRO: Anime database updated"
