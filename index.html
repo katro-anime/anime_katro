@@ -665,7 +665,8 @@ document.addEventListener("DOMContentLoaded",function(){
     img.alt=anime.title||name;
     img.loading="lazy";
     img.src=anime.cover||"";
-    img.onerror=()=>{img.style.opacity=".15";};
+    img.onerror=()=>{img.onerror=null;img.src="./icon.svg";img.style.objectFit="contain";img.style.padding="24px";};
+    if(!anime.cover){img.src="./icon.svg";img.style.objectFit="contain";img.style.padding="24px";}
 
     const badge=document.createElement("span");
     badge.className="card-badge";
@@ -1016,6 +1017,7 @@ function makeCard(item){
  img.alt=text(item.title)||"Anime poster";
  img.src=text(item.image);
  img.onerror=()=>{img.onerror=null;img.src="./icon.svg";img.style.objectFit="contain";img.style.padding="28px";};
+ if(!item.image){img.src="./icon.svg";img.style.objectFit="contain";img.style.padding="28px";}
  const info=document.createElement("div");info.className="catalog-card-info";
  const title=document.createElement("h3");title.textContent=text(item.title)||"Anime";
  const meta=document.createElement("p");
@@ -1032,10 +1034,21 @@ async function load(reset){
  try{
   const next=page+1;
   const url=API+"/catalog?page="+next+"&perPage=50"+(query?"&q="+encodeURIComponent(query):"");
-  const response=await fetch(url,{headers:{Accept:"application/json"}});
-  if(!response.ok)throw new Error("HTTP "+response.status);
-  const data=await response.json();
-  if(!Array.isArray(data.results))throw new Error(data.error||"استجابة غير صحيحة");
+  let data;
+  try {
+   const response=await fetch(url,{headers:{Accept:"application/json"}});
+   if(!response.ok)throw new Error("HTTP "+response.status);
+   data=await response.json();
+   if(!Array.isArray(data.results))throw new Error(data.error||"استجابة غير صحيحة");
+  } catch(engineError) {
+   const gql="query ($page:Int,$search:String) { Page(page:$page,perPage:50) { pageInfo { total lastPage hasNextPage } media(type:ANIME,sort:POPULARITY_DESC,search:$search,isAdult:false) { id title { english romaji native } coverImage { extraLarge large } episodes seasonYear averageScore format status genres } } }";
+   const fallback=await fetch("https://graphql.anilist.co",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({query:gql,variables:{page:next,search:query||null}})});
+   if(!fallback.ok)throw new Error("محرك KATRO: "+engineError.message+"؛ AniList: HTTP "+fallback.status);
+   const payload=await fallback.json();
+   const p=payload?.data?.Page;
+   if(!p)throw new Error("تعذر قراءة نتائج AniList");
+   data={results:(p.media||[]).map(item=>({id:item.id,title:item.title?.english||item.title?.romaji||item.title?.native||"Anime",image:item.coverImage?.extraLarge||item.coverImage?.large||"",episodes:item.episodes||0,year:item.seasonYear||"",score:item.averageScore?item.averageScore/10:null,format:item.format||"",status:item.status||"",genres:item.genres||[],source:"AniList"})),page:next,total:p.pageInfo?.total||0,hasNextPage:!!p.pageInfo?.hasNextPage};
+  }
   data.results.forEach(item=>grid.appendChild(makeCard(item)));
   page=data.page||next;hasNext=!!data.hasNextPage;knownTotal=Number(data.total)||0;
   total.textContent=knownTotal.toLocaleString("en-US")+" أنمي في الفهرس";
