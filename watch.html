@@ -102,6 +102,7 @@ async function loadProviders(){
  }catch(error){providersBox.textContent="تعذر فحص حالة المزوّدات: "+error.message;}
 }
 async function start(){
+ loadProviders();
  if(!animeName&&!anilistId){title.textContent="لم يتم تحديد الأنمي";setNotice("ارجع إلى صفحة الأنمي واختر الحلقة.");return;}
  saveProgress(animeName||anilistId);
  try{
