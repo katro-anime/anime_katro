@@ -252,12 +252,10 @@ const description = document.getElementById("episodeDescription");
 const message = document.getElementById("message");
 const list = document.querySelector(".server-list");
 const frame = document.getElementById("videoPlayer");
-const downloadBox = document.querySelector(".download-box");
 
 title.textContent = sourceAnime + " — " + (seasonName ? seasonName + " — " : "") + "الحلقة " + episode;
 description.textContent = "اختر مصدراً رسمياً متاحاً لمشاهدة " + sourceAnime + ".";
 frame.parentElement.style.display = "none";
-downloadBox.style.display = "none";
 
 function showMessage(text) {
   message.style.display = "block";
