@@ -53,7 +53,7 @@ const episode=params.get("episode")||"";
 const anilistId=params.get("id")||params.get("anilistId")||"";
 const title=document.getElementById("title"),description=document.getElementById("description"),notice=document.getElementById("notice");
 const video=document.getElementById("video"),quality=document.getElementById("quality"),server=document.getElementById("server"),download=document.getElementById("download"),sourcesBox=document.getElementById("sources"),providersBox=document.getElementById("providers");
-let hls=null,dash=null,activeSources=[];
+let hls=null,dash=null,activeSources=[],configuredMediaProviders=[];
 function safeHttps(raw){try{const u=new URL(raw);return u.protocol==="https:"?u.href:null;}catch{return null;}}
 function normalize(value){return String(value||"").toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");}
 function saveProgress(name){try{const key="KATRO_WATCH_PROGRESS_V1",list=JSON.parse(localStorage.getItem(key)||"[]"),entry={anime:name,episode,href:location.href,updatedAt:Date.now()};const next=Array.isArray(list)?list.filter(x=>!(x.anime===name&&String(x.episode)===String(episode))):[];next.unshift(entry);localStorage.setItem(key,JSON.stringify(next.slice(0,40)));}catch(e){console.warn("Progress save failed",e);}}
@@ -90,16 +90,36 @@ function renderMediaSources(list){
 }
 async function loadProviders(){
  try{
-  const response=await fetch(API+"/sources");if(!response.ok)throw new Error("providers unavailable");
-  const data=await response.json();providersBox.replaceChildren();
-  (data.sources||[]).forEach(item=>{
+  const response=await fetch(API+"/media-providers");if(!response.ok)throw new Error("provider registry unavailable");
+  const data=await response.json();configuredMediaProviders=(data.providers||[]).filter(p=>p.enabled===true&&p.authorized===true);
+  providersBox.replaceChildren();
+  (data.providers||[]).forEach(item=>{
    const card=document.createElement("div");card.className="source";
    const name=document.createElement("strong");name.textContent=item.name||item.id;
-   const state=document.createElement("small");state.textContent=(item.enabled?"مفعّل":"غير مفعّل")+" — "+(item.type||"");
+   const state=document.createElement("small");state.textContent=(item.enabled&&item.authorized?"مفعّل ومصرّح":"غير مفعّل")+(item.capabilities?.length?" — "+item.capabilities.join("، "):"");
    card.append(name,state);providersBox.append(card);
   });
-  if(!providersBox.children.length)providersBox.textContent="لم ترجع قائمة المصادر.";
- }catch(error){providersBox.textContent="تعذر فحص حالة المزوّدات: "+error.message;}
+  if(!providersBox.children.length)providersBox.textContent="لا توجد مزوّدات مضافة حالياً.";
+ }catch(error){providersBox.textContent="تعذر فحص سجل المزوّدات: "+error.message;}
+}
+async function loadAuthorizedProviderMedia(name, episodeNumber){
+ const gathered=[];
+ const providers=configuredMediaProviders.slice(0,12);
+ const checks=await Promise.allSettled(providers.map(async provider=>{
+  const response=await fetch(API+"/media-providers/"+encodeURIComponent(provider.id)+"/search?q="+encodeURIComponent(name));
+  if(!response.ok)throw new Error(provider.name+" search failed");
+  const data=await response.json();
+  const wanted=normalize(name);
+  const items=data.results||[];
+  const exact=items.find(item=>normalize(item.title)===wanted);
+  const match=exact||items[0];
+  if(!match)return [];
+  const episodes=Array.isArray(match.episodes)?match.episodes:[];
+  const selected=episodes.find(ep=>String(ep.number)===String(episodeNumber)||String(ep.id)===String(episodeNumber));
+  return [...(match.mediaSources||[]),...(selected?.mediaSources||[])].filter(source=>source&&source.authorized===true);
+ }));
+ checks.forEach(result=>{if(result.status==="fulfilled")gathered.push(...result.value);});
+ return gathered;
 }
 async function start(){
  loadProviders();
@@ -117,7 +137,9 @@ async function start(){
   const exact=episodeLinks.filter(x=>{const t=normalize((x.title||"")+" "+(x.url||""));return episode&& (t.includes(wantedEpisode)||t.includes(normalize("ep "+episode))||t.includes(normalize("الحلقة "+episode)));});
   (exact.length?exact:(!episode?episodeLinks:[])).forEach(x=>addExternal(x,(x.site||"مصدر حلقة")+" — "+(x.title||"مشاهدة")));
   (anime?.officialLinks||[]).forEach(x=>addExternal(x,x.site||"منصة رسمية"));
-  const mediaSources=Array.isArray(anime?.mediaSources)?anime.mediaSources:[];
+  const metadataSources=Array.isArray(anime?.mediaSources)?anime.mediaSources:[];
+  const providerSources=await loadAuthorizedProviderMedia(anime?.title||animeName,episode);
+  const mediaSources=[...metadataSources,...providerSources];
   renderMediaSources(mediaSources);
   if(!sourcesBox.children.length)setNotice("لا توجد روابط مشاهدة مدرجة لهذا العمل في AniList حالياً. جرّب المنصة الرسمية أو افتح صفحة تفاصيل الأنمي.");
   else if(!mediaSources.length)setNotice("تم العثور على روابط خارجية، لكنها ليست ملفات فيديو مباشرة. افتح المنصة أو صفحة الحلقة من الروابط أعلاه.");
