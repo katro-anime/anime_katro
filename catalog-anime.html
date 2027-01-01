@@ -34,46 +34,55 @@ const API="https://katro-anime-engine.onrender.com";
 const id=new URLSearchParams(location.search).get("id");
 const root=document.getElementById("content");
 function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;}
-function safeLink(raw,label,detail){
- try{const u=new URL(raw);if(u.protocol!=="https:")return null;const a=el("a","link",label);a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";if(detail)a.title=detail;return a;}catch{return null;}
+function safeLink(raw,label){try{const u=new URL(raw);if(u.protocol!=="https:")return null;const a=el("a","link",label);a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";return a;}catch{return null;}}
+async function directAniList(){
+ const query="query ($id:Int) { Media(id:$id,type:ANIME) { id idMal title { english romaji native } coverImage { extraLarge large } description(asHtml:false) episodes seasonYear averageScore format status genres externalLinks { site url type } streamingEpisodes { title thumbnail url site } } }";
+ const response=await fetch("https://graphql.anilist.co",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({query,variables:{id:Number(id)}})});
+ if(!response.ok)throw new Error("AniList HTTP "+response.status);
+ const data=await response.json(),m=data?.data?.Media;if(!m)throw new Error("الأنمي غير موجود في AniList");
+ return {id:m.id,malId:m.idMal,title:m.title?.english||m.title?.romaji||m.title?.native,image:m.coverImage?.extraLarge||m.coverImage?.large,description:m.description,episodes:m.episodes,year:m.seasonYear,score:m.averageScore?m.averageScore/10:null,format:m.format,status:m.status,genres:m.genres,officialLinks:(m.externalLinks||[]).filter(x=>x.type==="STREAMING").map(x=>({site:x.site,url:x.url})),episodeLinks:(m.streamingEpisodes||[]).map(x=>({site:x.site,title:x.title,url:x.url}))};
+}
+function renderAnime(anime){
+ root.replaceChildren();
+ const hero=el("section","hero"),poster=el("img","poster");
+ poster.src=anime.image||"./icon.svg";poster.alt=anime.title||"Anime";poster.loading="eager";poster.onerror=()=>{poster.onerror=null;poster.src="./icon.svg";poster.style.objectFit="contain";};
+ const info=el("div","info");info.append(el("h1","",anime.title||"Anime"),el("p","description",anime.description||"لا يوجد وصف متاح."));
+ const tags=el("div","tags");[anime.year,anime.format,anime.status,anime.episodes?anime.episodes+" حلقة":null,anime.score?"★ "+anime.score+"/10":null,...(anime.genres||[])].filter(Boolean).forEach(x=>tags.append(el("span","tag",String(x))));
+ info.append(tags);hero.append(poster,info);root.append(hero);
+ const links=el("div","links");
+ (anime.officialLinks||[]).forEach(x=>{const a=safeLink(x.url,x.site||"منصة رسمية");if(a)links.append(a);});
+ (anime.episodeLinks||[]).forEach(x=>{const a=safeLink(x.url,(x.site||"مصدر حلقة")+" — "+(x.title||"مشاهدة"));if(a)links.append(a);});
+ root.append(el("h2","","المشاهدة عبر المنصات المتاحة"));
+ if(links.children.length)root.append(links);else root.append(el("div","notice","لا توجد روابط مشاهدة رسمية متاحة لهذا العمل في البيانات الحالية."));
+ root.append(el("h2","","قائمة الحلقات"));
+ if(anime.malId)loadEpisodes(Number(anime.malId));else root.append(el("div","notice","لا يتوفر معرّف MyAnimeList لهذا العمل لجلب قائمة الحلقات."));
+ root.append(el("div","notice","المشاهدة والتنزيل: تعرض KATRO روابط المنصات ومصادر الحلقات المتاحة. التنزيل دون اتصال يعتمد على ميزة التنزيل داخل المنصة المرخّصة نفسها؛ لن نعرض روابط تحميل غير موثوقة."));
+}
+let episodePage=1,episodeMalId=0,episodeBusy=false,episodeMore=false,episodeBox=null,episodeButton=null;
+async function loadEpisodes(malId){
+ episodeMalId=malId;
+ if(!episodeBox){episodeBox=el("div","episodes");root.append(episodeBox);episodeButton=el("button","action","تحميل الحلقات التالية");episodeButton.type="button";episodeButton.style.marginTop="14px";episodeButton.onclick=()=>loadEpisodes(episodeMalId);}
+ if(episodeBusy||(!episodeMore&&episodePage>1))return;
+ episodeBusy=true;episodeButton.disabled=true;episodeButton.textContent="جاري تحميل الحلقات...";
+ try{
+  const response=await fetch("https://api.jikan.moe/v4/anime/"+malId+"/episodes?page="+episodePage);
+  if(!response.ok)throw new Error("Jikan HTTP "+response.status);
+  const data=await response.json();
+  (data.data||[]).forEach(ep=>{const item=el("div","episode","الحلقة "+(ep.mal_id||ep.episode||""));if(ep.title)item.append(el("small","",ep.title));const a=safeLink(ep.url,"تفاصيل الحلقة في MyAnimeList");if(a){a.style.display="block";a.style.marginTop="8px";item.append(a);}episodeBox.append(item);});
+  episodeMore=!!data.pagination?.has_next_page;episodePage++;
+  if(!episodeBox.children.length)episodeBox.append(el("div","notice","لم تتوفر قائمة حلقات لهذا العمل حالياً."));
+  if(episodeMore){if(!episodeButton.isConnected)root.insertBefore(episodeButton,root.lastElementChild);episodeButton.textContent="تحميل الحلقات التالية";episodeButton.disabled=false;}else episodeButton.remove();
+ }catch(error){if(!episodeBox.children.length)episodeBox.append(el("div","notice","تعذر تحميل الحلقات من Jikan حالياً: "+error.message));episodeButton.textContent="إعادة المحاولة";episodeButton.disabled=false;}
+ finally{episodeBusy=false;}
 }
 async function start(){
- if(!/^\d+$/.test(id||"")){root.textContent="معرّف الأنمي غير صالح.";return;}
+ if(!/^\\d+$/.test(id||"")){root.textContent="معرّف الأنمي غير صالح.";return;}
  try{
-  const response=await fetch(API+"/anime/"+encodeURIComponent(id));
-  if(!response.ok)throw new Error("تعذر جلب بيانات الأنمي ("+response.status+")");
-  const anime=await response.json();root.replaceChildren();
-  const hero=el("section","hero");
-  const poster=el("img","poster");poster.src=anime.image||"./icon.svg";poster.alt=anime.title||"Anime";poster.onerror=()=>{poster.src="./icon.svg";poster.style.objectFit="contain";};poster.loading="eager";
-  const info=el("div","info");info.append(el("h1","",anime.title||"Anime"));
-  info.append(el("p","description",anime.description||"لا يوجد وصف متاح."));
-  const tags=el("div","tags");
-  [anime.year,anime.format,anime.status,anime.episodes?anime.episodes+" حلقة":null,anime.score?"★ "+anime.score+"/10":null,...(anime.genres||[])].filter(Boolean).forEach(x=>tags.append(el("span","tag",String(x))));
-  info.append(tags);hero.append(poster,info);root.append(hero);
-  const links=el("div","links");
-  (anime.officialLinks||[]).forEach(x=>{const a=safeLink(x.url,x.site||"منصة رسمية");if(a)links.append(a);});
-  (anime.episodeLinks||[]).forEach(x=>{const a=safeLink(x.url,(x.site||"مصدر حلقة")+" — "+(x.title||"مشاهدة"));if(a)links.append(a);});
-  root.append(el("h2","","المشاهدة عبر المنصات المتاحة"));
-  if(links.children.length)root.append(links);else root.append(el("div","notice","لم تتوفر روابط مشاهدة مرتبطة بهذا العمل في بيانات AniList. يمكنك الرجوع لاحقاً بعد تحديث المصادر."));
-  root.append(el("h2","","قائمة الحلقات"));
-  if(anime.malId){
-   try{
-    const er=await fetch(API+"/episodes/"+encodeURIComponent(anime.malId));
-    if(er.ok){
-     const data=await er.json(),box=el("div","episodes");
-     (data.episodes||[]).forEach(ep=>{
-      const item=el("div","episode","الحلقة "+ep.number);
-      if(ep.title)item.append(el("small","",ep.title));
-      if(ep.url){const a=safeLink(ep.url,"تفاصيل الحلقة");if(a){a.className="link";item.append(a);}}
-      box.append(item);
-     });
-     root.append(box);
-     if(!box.children.length)root.append(el("div","notice","لم تتوفر قائمة حلقات لهذا العمل حالياً."));
-    }else root.append(el("div","notice","تعذر تحميل قائمة الحلقات حالياً."));
-   }catch{root.append(el("div","notice","تعذر الاتصال بمصدر بيانات الحلقات."));}
-  }else root.append(el("div","notice","لا يتوفر معرّف MyAnimeList لهذا العمل لجلب قائمة الحلقات."));
-  root.append(el("div","notice","المشاهدة والتنزيل: تعرض KATRO روابط المنصات ومصادر الحلقات التي توفرها البيانات. التنزيل دون اتصال يعتمد على ميزة التنزيل داخل المنصة المرخّصة نفسها؛ لن نعرض روابط تحميل مقرصنة أو أزراراً وهمية."));
- }catch(error){root.textContent=error.message+" — حاول تحديث الصفحة لاحقاً.";}
+  let anime;
+  try{const response=await fetch(API+"/anime/"+encodeURIComponent(id));if(!response.ok)throw new Error("KATRO HTTP "+response.status);anime=await response.json();if(!anime||!anime.title)throw new Error("بيانات غير مكتملة");}
+  catch(engineError){anime=await directAniList();}
+  renderAnime(anime);
+ }catch(error){root.textContent="تعذر تحميل بيانات الأنمي: "+error.message+" — حاول تحديث الصفحة لاحقاً.";}
 }
 start();
 </script>
