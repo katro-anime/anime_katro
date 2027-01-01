@@ -158,7 +158,7 @@ function getAnimeNames() {
     const API = "https://graphql.anilist.co";
 
     /* New cache version */
-    const CACHE_KEY = "KATRO_ANIME_DATA_V7";
+    const CACHE_KEY = "KATRO_ANIME_DATA_V8";
 
     const ALIASES = {
         "Demon Slayer": "Kimetsu no Yaiba",
@@ -268,6 +268,12 @@ function getAnimeNames() {
             if (!anime || !item) return;
 
             anime.cover = item.cover || anime.cover;
+            anime.genres = Array.isArray(item.genres) ? item.genres : (anime.genres || []);
+            anime.description = item.description || anime.description || "";
+            anime.score = item.score ?? anime.score ?? null;
+            anime.status = item.status || anime.status || "";
+            anime.format = item.format || anime.format || "";
+            anime.year = item.year || anime.year || "";
             anime.anilistId = item.id || anime.anilistId;
 
             if (item.episodes > 0) {
