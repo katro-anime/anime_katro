@@ -331,6 +331,12 @@ function getAnimeNames() {
                         extraLarge
                         large
                     }
+                    genres
+                    description(asHtml: false)
+                    averageScore
+                    status
+                    format
+                    seasonYear
                 }
             }
         }`;
@@ -374,7 +380,13 @@ function getAnimeNames() {
                 exact.coverImage?.large ||
                 "",
 
-            episodes: exact.episodes || 0
+            episodes: exact.episodes || 0,
+            genres: exact.genres || [],
+            description: exact.description || "",
+            score: exact.averageScore ? exact.averageScore / 10 : null,
+            status: exact.status || "",
+            format: exact.format || "",
+            year: exact.seasonYear || ""
 
         };
 
