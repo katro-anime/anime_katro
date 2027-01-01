@@ -390,6 +390,22 @@ footer{
   .section-head h2{font-size:18px}
   .search-wrap button{padding:0 13px}
 }
+
+/* GLOBAL CATALOG */
+.catalog-tools{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 16px}
+.catalog-tools input{flex:1;min-width:170px;background:var(--panel);color:#fff;border:1px solid var(--border);border-radius:9px;padding:12px}
+.catalog-tools button,.catalog-more{background:#087fc4;color:#fff;border:0;border-radius:9px;padding:11px 16px;font-weight:700}
+.catalog-status{color:var(--muted);font-size:13px;margin:10px 0 16px;line-height:1.7}
+.catalog-card{background:var(--panel);border:1px solid var(--border);border-radius:11px;overflow:hidden;cursor:pointer;min-width:0;transition:.2s}
+.catalog-card:hover{border-color:var(--blue);transform:translateY(-4px)}
+.catalog-card img{display:block;width:100%;height:230px;object-fit:cover;background:#172235}
+.catalog-card-info{padding:10px}
+.catalog-card-info h3{font-size:13px;line-height:1.55;min-height:40px}
+.catalog-card-info p{color:var(--muted);font-size:11px;margin-top:7px;line-height:1.6}
+.catalog-bottom{text-align:center;margin:20px 0}
+.catalog-more:disabled{opacity:.5;cursor:wait}
+@media(max-width:600px){.catalog-card img{height:205px}}
+
 </style>
   <link rel="manifest" href="./manifest.webmanifest">
   <meta name="theme-color" content="#080b12">
@@ -494,6 +510,21 @@ footer{
     <div class="grid" id="animeGrid">
       <div class="status">جاري تحميل الأنميات...</div>
     </div>
+  </section>
+
+  <!-- GLOBAL ANIME CATALOG -->
+  <section class="section" id="globalCatalog">
+    <div class="section-head">
+      <h2>مكتبة الأنمي العالمية</h2>
+      <span class="section-more" id="catalogTotal">جاري الاتصال بالمكتبة...</span>
+    </div>
+    <div class="catalog-tools">
+      <input id="catalogSearch" type="search" placeholder="ابحث في آلاف الأنميات..." autocomplete="off">
+      <button id="catalogSearchBtn" type="button">بحث</button>
+    </div>
+    <div class="catalog-status" id="catalogStatus" aria-live="polite">يتم تحميل أول دفعة من المكتبة العالمية...</div>
+    <div class="grid" id="catalogGrid"></div>
+    <div class="catalog-bottom"><button class="catalog-more" id="catalogMore" type="button">تحميل المزيد من الأنميات</button></div>
   </section>
 
   <!-- FAVORITES -->
@@ -961,6 +992,66 @@ document.addEventListener("DOMContentLoaded",function(){
   },6500);
 
 });
+</script>
+
+
+<!-- GLOBAL CATALOG LOADER: paginated, lazy-loaded posters -->
+<script>
+(function(){
+"use strict";
+const API="https://katro-anime-engine.onrender.com";
+const grid=document.getElementById("catalogGrid");
+if(!grid)return;
+const status=document.getElementById("catalogStatus");
+const total=document.getElementById("catalogTotal");
+const more=document.getElementById("catalogMore");
+const search=document.getElementById("catalogSearch");
+let page=0,hasNext=true,busy=false,query="",knownTotal=0;
+function text(value){return String(value??"");}
+function makeCard(item){
+ const card=document.createElement("article");
+ card.className="catalog-card";
+ const img=document.createElement("img");
+ img.loading="lazy";img.decoding="async";
+ img.alt=text(item.title)||"Anime poster";
+ img.src=text(item.image);
+ img.onerror=()=>{img.onerror=null;img.src="./icon.svg";img.style.objectFit="contain";img.style.padding="28px";};
+ const info=document.createElement("div");info.className="catalog-card-info";
+ const title=document.createElement("h3");title.textContent=text(item.title)||"Anime";
+ const meta=document.createElement("p");
+ meta.textContent=[item.year,item.format,item.episodes?item.episodes+" حلقة":null,item.score?"★ "+item.score+"/10":null].filter(Boolean).join(" • ");
+ info.append(title,meta);card.append(img,info);
+ card.addEventListener("click",()=>{location.href="catalog-anime.html?id="+encodeURIComponent(item.id);});
+ return card;
+}
+async function load(reset){
+ if(busy||(!hasNext&&!reset))return;
+ busy=true;more.disabled=true;more.textContent="جاري التحميل...";
+ if(reset){page=0;hasNext=true;grid.replaceChildren();}
+ status.textContent="جاري جلب الأنميات من AniList...";
+ try{
+  const next=page+1;
+  const url=API+"/catalog?page="+next+"&perPage=50"+(query?"&q="+encodeURIComponent(query):"");
+  const response=await fetch(url,{headers:{Accept:"application/json"}});
+  if(!response.ok)throw new Error("HTTP "+response.status);
+  const data=await response.json();
+  if(!Array.isArray(data.results))throw new Error(data.error||"استجابة غير صحيحة");
+  data.results.forEach(item=>grid.appendChild(makeCard(item)));
+  page=data.page||next;hasNext=!!data.hasNextPage;knownTotal=Number(data.total)||0;
+  total.textContent=knownTotal.toLocaleString("en-US")+" أنمي في الفهرس";
+  status.textContent="تم عرض "+grid.children.length.toLocaleString("en-US")+" من "+knownTotal.toLocaleString("en-US")+" عملاً. يتم جلب النتائج على دفعات لتسريع الموقع.";
+  if(!data.results.length){status.textContent="لا توجد نتائج لهذا البحث.";}
+ }catch(error){
+  status.textContent="تعذر تحميل المكتبة الآن: "+error.message+". جرّب مجدداً بعد قليل.";
+ }finally{
+  busy=false;more.disabled=!hasNext;more.textContent=hasNext?"تحميل المزيد من الأنميات":"وصلت إلى نهاية النتائج المتاحة";
+ }
+}
+more.addEventListener("click",()=>load(false));
+document.getElementById("catalogSearchBtn").addEventListener("click",()=>{query=search.value.trim();load(true);});
+search.addEventListener("keydown",event=>{if(event.key==="Enter"){query=search.value.trim();load(true);}});
+load(true);
+})();
 </script>
 
 <!-- MyAnimeList account integration remains enabled -->
