@@ -7,6 +7,7 @@ const APP_FILES=[
   "./season.html",
   "./watch.html",
   "./catalog-anime.html",
+  "./discover.html",
   "./anime-data.js",
   "./season-data.js",
   "./anime-search.js",
