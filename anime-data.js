@@ -324,7 +324,20 @@ function getAnimeNames() {
             const exact = list.find(item => [item.title, item.title_english, item.title_japanese, ...(item.title_synonyms || [])].some(title => normalize(title) === wanted || normalize(title) === normalize(queryName))) || list[0];
             if (!exact) return null;
             return { id: null, malId: exact.mal_id || null, cover: exact.images?.webp?.large_image_url || exact.images?.jpg?.large_image_url || exact.images?.webp?.image_url || "", episodes: exact.episodes || 0, genres: (exact.genres || []).map(item => item.name), description: exact.synopsis || "", score: exact.score || null, status: exact.status || "", format: exact.type || "", year: exact.year || exact.aired?.prop?.from?.year || "" };
-        } catch (error) { console.warn("Jikan lookup failed:", name, error); return null; }
+        } catch (error) { console.warn("Jikan lookup failed:", name, error); }
+        // Third metadata fallback: Kitsu catalog.
+        try {
+            const url = "https://kitsu.io/api/edge/anime?filter[text]=" + encodeURIComponent(queryName) + "&page[limit]=10";
+            const response = await fetch(url, { headers: { "Accept": "application/vnd.api+json" } });
+            if (!response.ok) throw new Error("Kitsu HTTP " + response.status);
+            const json = await response.json();
+            const list = Array.isArray(json?.data) ? json.data : [];
+            const wanted = normalize(name), alias = normalize(queryName);
+            const exact = list.find(item => { const a=item.attributes||{}, t=a.titles||{}; return [t.en,t.en_jp,t.ja_jp,a.canonicalTitle].some(title => normalize(title)===wanted || normalize(title)===alias); }) || list[0];
+            if (!exact) return null;
+            const attr=exact.attributes||{};
+            return { id:null, malId:null, cover:attr.posterImage?.large||attr.posterImage?.original||"", episodes:attr.episodeCount||0, genres:[], description:attr.synopsis||"", score:attr.averageRating?Number(attr.averageRating)/10:null, status:attr.status||"", format:attr.subtype||"", year:attr.startDate?attr.startDate.slice(0,4):"" };
+        } catch (error) { console.warn("Kitsu lookup failed:", name, error); return null; }
     }
 
     /* =====================================
