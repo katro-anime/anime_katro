@@ -233,7 +233,7 @@ async function render(){
    if(!searchResponse.ok)return [];
    const searchData=await searchResponse.json();
    const results=Array.isArray(searchData.results)?searchData.results:[];
-   const clean=value=>String(value||"").toLowerCase().replace(/[^\\p{L}\\p{N}]/gu,"");
+   const clean=value=>String(value||"").toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");
    const wanted=clean(query);
    const match=results.find(item=>clean(item.title)===wanted&&item.malId)||
     results.find(item=>item.malId);
