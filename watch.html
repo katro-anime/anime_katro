@@ -59,10 +59,9 @@ function saveProgress(name){try{const key="KATRO_WATCH_PROGRESS_V1",list=JSON.pa
 function clearPlayer(){if(hls){hls.destroy();hls=null;}if(dash){dash.reset();dash=null;}video.pause();video.removeAttribute("src");video.load();quality.replaceChildren(new Option("تلقائي","-1"));quality.disabled=true;download.hidden=true;}
 function setNotice(text){notice.hidden=false;notice.textContent=text;}
 function addExternal(item,label){const url=safeHttps(item.url);if(!url)return;const a=document.createElement("a");a.className="source";a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=label||item.site||"فتح المصدر";const small=document.createElement("small");small.textContent="فتح المصدر الخارجي";a.appendChild(small);sourcesBox.appendChild(a);}
-function setQualityOptions(items,selected){quality.replaceChildren(new Option("تلقائي","-1"));(items||[]).forEach((item,index)=>quality.add(new Option(item.label||item.height+"p"||("جودة "+(index+1)),String(index))));quality.disabled=!(items&&items.length);if(selected!==undefined)quality.value=String(selected);}
+function setQualityOptions(items,selected){quality.replaceChildren(new Option("تلقائي","-1"));(items||[]).forEach((item,index)=>{const label=item.label||(item.height?item.height+"p":item.bitrate?Math.round(item.bitrate/1000)+" kbps":"جودة "+(index+1));quality.add(new Option(label,String(index)));});quality.disabled=!(items&&items.length);if(selected!==undefined)quality.value=String(selected);}
 function loadDirectSource(source){
  clearPlayer();const url=safeHttps(source.url);if(!url||source.authorized!==true){setNotice("تم رفض المصدر: لا يوجد رابط HTTPS موثوق مع تصريح تشغيل واضح.");return;}
- if(hls&&source.format==="hls"){} // HLS instance is initialized below.
  activeSources=source.qualities||[];
  if(source.format==="hls"&&window.Hls&&Hls.isSupported()){
   hls=new Hls({enableWorker:true});hls.loadSource(url);hls.attachMedia(video);
@@ -101,7 +100,7 @@ async function start(){
   const episodeLinks=anime?.episodeLinks||[];
   const wantedEpisode=normalize("episode "+episode);
   const exact=episodeLinks.filter(x=>{const t=normalize((x.title||"")+" "+(x.url||""));return episode&& (t.includes(wantedEpisode)||t.includes(normalize("ep "+episode))||t.includes(normalize("الحلقة "+episode)));});
-  (exact.length?exact:episodeLinks).forEach(x=>addExternal(x,(x.site||"مصدر حلقة")+" — "+(x.title||"مشاهدة")));
+  (exact.length?exact:(!episode?episodeLinks:[])).forEach(x=>addExternal(x,(x.site||"مصدر حلقة")+" — "+(x.title||"مشاهدة")));
   (anime?.officialLinks||[]).forEach(x=>addExternal(x,x.site||"منصة رسمية"));
   const mediaSources=Array.isArray(anime?.mediaSources)?anime.mediaSources:[];
   renderMediaSources(mediaSources);
