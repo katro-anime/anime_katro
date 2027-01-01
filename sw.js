@@ -1,11 +1,12 @@
 "use strict";
-const CACHE_NAME="katro-anime-shell-v1";
+const CACHE_NAME="katro-anime-shell-v2";
 const APP_FILES=[
   "./",
   "./index.html",
   "./anime.html",
   "./season.html",
   "./watch.html",
+  "./catalog-anime.html",
   "./anime-data.js",
   "./season-data.js",
   "./anime-search.js",
