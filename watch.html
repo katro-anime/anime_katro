@@ -88,6 +88,19 @@ function renderMediaSources(list){
  server.onchange=()=>loadDirectSource(activeSources[Number(server.value)]);
  server.value="0";loadDirectSource(activeSources[0]);
 }
+async function loadProviders(){
+ try{
+  const response=await fetch(API+"/sources");if(!response.ok)throw new Error("providers unavailable");
+  const data=await response.json();providersBox.replaceChildren();
+  (data.sources||[]).forEach(item=>{
+   const card=document.createElement("div");card.className="source";
+   const name=document.createElement("strong");name.textContent=item.name||item.id;
+   const state=document.createElement("small");state.textContent=(item.enabled?"مفعّل":"غير مفعّل")+" — "+(item.type||"");
+   card.append(name,state);providersBox.append(card);
+  });
+  if(!providersBox.children.length)providersBox.textContent="لم ترجع قائمة المصادر.";
+ }catch(error){providersBox.textContent="تعذر فحص حالة المزوّدات: "+error.message;}
+}
 async function start(){
  if(!animeName&&!anilistId){title.textContent="لم يتم تحديد الأنمي";setNotice("ارجع إلى صفحة الأنمي واختر الحلقة.");return;}
  saveProgress(animeName||anilistId);
