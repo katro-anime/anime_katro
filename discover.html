@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b12">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>اكتشف الأنمي | KATRO Anime</title>
+<style>
+:root{color-scheme:dark;--bg:#080b12;--panel:#101725;--line:#1d3451;--blue:#168bff;--muted:#9aabc0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:Arial,sans-serif}
+header{height:64px;background:#0d1421;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 5%;position:sticky;top:0;z-index:5}
+a{color:inherit;text-decoration:none}.logo{font-size:23px;font-weight:800;color:#35a7ff}
+nav{display:flex;gap:12px;align-items:center}nav a{background:#17263b;padding:9px 13px;border-radius:9px;font-size:13px}
+main{max-width:1250px;margin:auto;padding:22px 16px}.intro{background:linear-gradient(120deg,#102c4a,#101725 65%);border:1px solid var(--line);border-radius:17px;padding:24px;margin-bottom:20px}
+h1{margin:0 0 8px;font-size:26px}.intro p{margin:0;color:#bdcce0;line-height:1.7}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0}
+button,select,input{font:inherit;border:1px solid var(--line);border-radius:9px;background:#111d2e;color:white;padding:11px 13px}
+button{cursor:pointer}button.active{background:#087fc4;border-color:#168bff}
+#genre{min-width:170px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;min-width:0;transition:.18s}
+.card:hover{border-color:#168bff;transform:translateY(-2px)}
+.card img{width:100%;height:218px;object-fit:cover;display:block;background:#18263a}
+.info{padding:10px}.name{font-weight:bold;font-size:13px;line-height:1.5;min-height:39px}.meta{font-size:11px;color:var(--muted);margin-top:7px;line-height:1.5}
+.status{background:#121d2b;padding:16px;border-radius:10px;color:#bdcce0;margin:12px 0}
+.more{display:block;margin:20px auto;background:#087fc4;border:0;padding:12px 25px}
+@media(max-width:600px){header{padding:0 12px}.logo{font-size:19px}nav a{padding:8px;font-size:12px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card img{height:205px}}
+</style>
+</head>
+<body>
+<header><a class="logo" href="./index.html">KATRO ANIME</a><nav><a href="./index.html">الرئيسية</a><a href="./watch.html">المشاهدة</a></nav></header>
+<main>
+<section class="intro"><h1>اكتشف عالم الأنمي</h1><p>الأكثر رواجاً، الأكثر شعبية، الأعلى تقييماً، والأعمال القادمة. تصفح قاعدة AniList مع معلومات إضافية من Jikan وKitsu داخل KATRO.</p></section>
+<div class="toolbar" id="modes">
+<button class="active" data-mode="trending">الرائج الآن</button>
+<button data-mode="popular">الأكثر شعبية</button>
+<button data-mode="top">الأعلى تقييماً</button>
+<button data-mode="upcoming">أنميات قادمة</button>
+<select id="genre"><option value="">كل التصنيفات</option></select>
+<select id="season"><option value="">كل المواسم</option><option>WINTER</option><option>SPRING</option><option>SUMMER</option><option>FALL</option></select>
+<input id="year" type="number" min="1960" max="2200" placeholder="السنة" style="width:105px">
+</div>
+<div id="status" class="status">جاري تحميل الأنمي...</div>
+<div class="grid" id="grid"></div>
+<button class="more" id="more" hidden>تحميل المزيد</button>
+</main>
+<script>
+"use strict";
+const API="https://katro-anime-engine.onrender.com";
+const grid=document.getElementById("grid"),statusBox=document.getElementById("status"),more=document.getElementById("more");
+let mode="trending",page=1,hasNext=false,busy=false;
+const genre=document.getElementById("genre"),season=document.getElementById("season"),year=document.getElementById("year");
+function card(item){
+ const a=document.createElement("a");a.className="card";a.href="./catalog-anime.html?id="+encodeURIComponent(item.id);
+ const img=document.createElement("img");img.loading="lazy";img.alt=item.title||"Anime";img.src=item.image||"./icon.svg";img.onerror=()=>{img.onerror=null;img.src="./icon.svg";img.style.objectFit="contain";img.style.padding="25px";};
+ const info=document.createElement("div");info.className="info";
+ const name=document.createElement("div");name.className="name";name.textContent=item.title||"Anime";
+ const meta=document.createElement("div");meta.className="meta";meta.textContent=[item.year,item.format,item.episodes?item.episodes+" حلقة":"",item.score?"★ "+item.score+"/10":""].filter(Boolean).join(" • ");
+ info.append(name,meta);a.append(img,info);return a;
+}
+async function load(reset){
+ if(busy)return;busy=true;
+ if(reset){page=1;grid.replaceChildren();more.hidden=true;}
+ statusBox.hidden=false;statusBox.textContent="جاري تحميل النتائج...";
+ const params=new URLSearchParams({mode,page:String(page),perPage:"30"});
+ if(genre.value)params.set("genre",genre.value);
+ if(season.value)params.set("season",season.value);
+ if(year.value)params.set("year",year.value);
+ try{
+  const response=await fetch(API+"/discover?"+params.toString());
+  if(!response.ok)throw new Error("HTTP "+response.status);
+  const data=await response.json();
+  (data.results||[]).forEach(item=>grid.appendChild(card(item)));
+  hasNext=!!data.hasNextPage;page++;
+  statusBox.hidden=grid.children.length>0;
+  if(!grid.children.length)statusBox.textContent="لا توجد نتائج مطابقة حالياً.";
+  more.hidden=!hasNext;
+ }catch(error){statusBox.hidden=false;statusBox.textContent="تعذر تحميل المكتبة: "+error.message+" — جرّب مجدداً بعد التأكد من تشغيل محرك KATRO.";}
+ finally{busy=false;}
+}
+document.querySelectorAll("[data-mode]").forEach(button=>button.addEventListener("click",()=>{document.querySelectorAll("[data-mode]").forEach(b=>b.classList.remove("active"));button.classList.add("active");mode=button.dataset.mode;load(true);}));
+[genre,season,year].forEach(input=>input.addEventListener("change",()=>load(true)));
+more.addEventListener("click",()=>load(false));
+fetch(API+"/genres").then(r=>r.ok?r.json():Promise.reject()).then(data=>(data.genres||[]).forEach(name=>{const option=document.createElement("option");option.value=name;option.textContent=name;genre.appendChild(option);})).catch(()=>{});
+load(true);
+</script>
+<script src="./pwa.js"></script>
+</body></html>
