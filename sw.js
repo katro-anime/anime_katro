@@ -25,13 +25,12 @@ self.addEventListener("fetch",event=>{
   const url=new URL(request.url);
   if(request.method!=="GET"||url.origin!==self.location.origin)return;
   event.respondWith(caches.match(request).then(cached=>{
-    const network=fetch(request).then(response=>{
+    return cached || fetch(request).then(response=>{
       if(response&&response.ok){
         const copy=response.clone();
         caches.open(CACHE_NAME).then(cache=>cache.put(request,copy));
       }
       return response;
     });
-    return cached||network;
   }));
 });
