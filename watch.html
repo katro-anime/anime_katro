@@ -1,352 +1,115 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>مشاهدة | KATRO Anime</title>
-
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b12">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>مشاهدة الأنمي | KATRO Anime</title>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.6.13/dist/hls.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dashjs@5.4.0/dist/modern/umd/dash.all.min.js"></script>
 <style>
-*{
- box-sizing:border-box;
- margin:0;
- padding:0
-}
-
-body{
- font-family:Arial,sans-serif;
- background:#080b12;
- color:white
-}
-
-header{
- background:#0d111c;
- padding:15px 20px;
- border-bottom:1px solid #202738
-}
-
-.header-content{
- max-width:1000px;
- margin:auto;
- display:flex;
- align-items:center;
- justify-content:space-between
-}
-
-.logo{
- color:#00b7ff;
- font-size:24px;
- font-weight:bold;
- text-decoration:none
-}
-
-.home{
- color:white;
- text-decoration:none;
- background:#151c2c;
- padding:8px 15px;
- border-radius:8px
-}
-
-.container{
- max-width:1000px;
- margin:auto;
- padding:20px
-}
-
-.player{
- background:#000;
- border-radius:15px;
- overflow:hidden;
- margin-bottom:20px
-}
-
-.player iframe{
- width:100%;
- height:560px;
- border:0;
- display:block;
- background:#000
-}
-
-.episode-info{
- background:#0d111c;
- border-radius:12px;
- padding:18px;
- margin-bottom:20px
-}
-
-.episode-info h1{
- font-size:22px;
- margin-bottom:10px;
- color:#38b5ff
-}
-
-.episode-info p{
- color:#aeb6c5;
- margin-top:8px;
- line-height:1.7
-}
-
-.download-box{
- background:#0d111c;
- border-radius:15px;
- padding:20px;
- margin-bottom:20px
-}
-
-.download-button{
- display:block;
- text-align:center;
- background:#1687d9;
- color:white;
- text-decoration:none;
- padding:14px;
- border-radius:9px;
- font-size:16px
-}
-
-.download-button:hover{
- background:#00b7ff
-}
-
-.servers{
- background:#0d111c;
- border-radius:15px;
- padding:20px
-}
-
-.servers h2{
- color:#00b7ff;
- margin-bottom:18px;
- font-size:20px
-}
-
-.server-list{
- display:grid;
- grid-template-columns:repeat(2,1fr);
- gap:10px
-}
-
-.server{
- border:none;
- background:#1687d9;
- color:white;
- padding:13px;
- border-radius:9px;
- font-size:15px;
- cursor:pointer;
- width:100%
-}
-
-.server:hover{
- background:#00b7ff
-}
-
-.server.active{
- background:#075e9d;
- outline:2px solid #38b5ff
-}
-
-.message{
- background:#151e2c;
- padding:15px;
- border-radius:10px;
- margin-bottom:15px;
- color:#ffc56b;
- line-height:1.7
-}
-
-footer{
- text-align:center;
- color:#777;
- padding:30px 10px
-}
-
-@media(max-width:600px){
- .container{
-  padding:12px
- }
-
- .player iframe{
-  height:230px
- }
-
- .server-list{
-  grid-template-columns:1fr 1fr
- }
-
- .episode-info h1{
-  font-size:20px
- }
-}
+:root{color-scheme:dark;--bg:#080b12;--panel:#101725;--line:#1d3451;--blue:#168bff;--muted:#a8b8cb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:Arial,sans-serif}
+header{height:62px;background:#0d1421;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 5%}
+a{color:inherit;text-decoration:none}.logo{font-size:22px;font-weight:bold;color:#35a7ff}
+main{max-width:1100px;margin:auto;padding:20px 14px}.player-shell{background:#000;border:1px solid #1d2b40;border-radius:15px;overflow:hidden}
+video{display:block;width:100%;aspect-ratio:16/9;background:#000;max-height:68vh}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px;margin-top:15px}
+h1{font-size:22px;color:#42b4ff;margin:0 0 8px}p{color:var(--muted);line-height:1.7;margin:8px 0}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:13px}
+select,button{background:#17263b;border:1px solid #2a4565;border-radius:9px;color:white;padding:11px 13px;font:inherit}
+button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}
+.primary{background:#087fc4;border-color:#168bff}.notice{background:#172337;border-radius:10px;padding:13px;color:#ffd18a;line-height:1.7}
+.sources{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:12px}
+.source{display:block;background:#17263b;border:1px solid #2a4565;border-radius:10px;padding:12px;line-height:1.5}
+.source:hover{border-color:#168bff}.source small{display:block;color:#9eafc5;margin-top:5px}
+.download{display:inline-block;background:#176d43;padding:10px 14px;border-radius:9px}
+@media(max-width:600px){header{padding:0 12px}.logo{font-size:19px}.panel{padding:13px}h1{font-size:19px}}
 </style>
-  <link rel="manifest" href="./manifest.webmanifest">
-  <meta name="theme-color" content="#080b12">
 </head>
-
 <body>
-
-<header>
-<div class="header-content">
-
-<a class="logo" href="index.html">
-KATRO Anime
-</a>
-
-<a class="home" href="index.html">
-الرئيسية
-</a>
-
+<header><a class="logo" href="./index.html">KATRO ANIME</a><a href="./index.html">الرئيسية</a></header>
+<main>
+<section class="player-shell"><video id="video" controls playsinline preload="metadata"></video></section>
+<section class="panel">
+<h1 id="title">جاري تحميل بيانات الحلقة...</h1>
+<p id="description">سيظهر المشغل عند توفر رابط فيديو مباشر مصرح به. روابط المنصات الرسمية ستظهر أدناه.</p>
+<div class="controls">
+<label for="quality">الجودة</label><select id="quality" disabled><option value="-1">تلقائي</option></select>
+<label for="server">السيرفر</label><select id="server" disabled><option>لا توجد مصادر فيديو مباشرة</option></select>
+<a id="download" class="download" hidden target="_blank" rel="noopener noreferrer">تنزيل الحلقة</a>
 </div>
-</header>
-
-<div class="container">
-
-<div class="player">
-<iframe
-id="videoPlayer"
-src=""
-allow="autoplay; fullscreen"
-allowfullscreen>
-</iframe>
-</div>
-
-<div id="message" class="message" style="display:none"></div>
-
-<div class="episode-info">
-
-<h1 id="episodeTitle">جاري تحميل الحلقة...</h1>
-
-<p id="episodeDescription">
-إذا لم يعمل الخادم الحالي، جرّب أحد الخوادم الأخرى.
-</p>
-
-</div>
-
-<div class="servers">
-
-<h2>مصادر المشاهدة المتاحة</h2>
-
-<div class="server-list" aria-live="polite"></div>
-</div>
-
-</div>
-
-<footer>
-© 2026 KATRO Anime
-</footer>
-
+</section>
+<section class="panel"><h2>مصادر المشاهدة</h2><div id="sources" class="sources"></div><div id="notice" class="notice">جاري فحص مصادر المشاهدة...</div></section>
+</main>
 <script>
 "use strict";
-const params = new URLSearchParams(location.search);
-const anime = params.get("anime") || "";
-const episode = params.get("episode") || "";
-const season = params.get("season") || "";
-const seasonName = params.get("seasonName") || "";
-const sourceAnime = params.get("sourceAnime") || anime;
-const API = "https://katro-anime-engine.onrender.com";
-
-const title = document.getElementById("episodeTitle");
-const description = document.getElementById("episodeDescription");
-const message = document.getElementById("message");
-const list = document.querySelector(".server-list");
-const frame = document.getElementById("videoPlayer");
-
-title.textContent = sourceAnime + " — " + (seasonName ? seasonName + " — " : "") + "الحلقة " + episode;
-try {
-  const progressKey = "KATRO_WATCH_PROGRESS_V1";
-  const historyKey = "KATRO_ANIME_HISTORY_V1";
-  const progress = JSON.parse(localStorage.getItem(progressKey) || "[]");
-  const entry = {
-    anime: sourceAnime,
-    episode: episode,
-    season: season,
-    seasonName: seasonName,
-    href: location.href,
-    updatedAt: Date.now()
-  };
-  const filtered = Array.isArray(progress)
-    ? progress.filter(item => !(item.anime === sourceAnime && item.season === season))
-    : [];
-  filtered.unshift(entry);
-  localStorage.setItem(progressKey, JSON.stringify(filtered.slice(0, 20)));
-  const history = JSON.parse(localStorage.getItem(historyKey) || "[]");
-  const names = Array.isArray(history) ? history.filter(name => name !== sourceAnime) : [];
-  names.unshift(sourceAnime);
-  localStorage.setItem(historyKey, JSON.stringify(names.slice(0, 30)));
-} catch (error) {
-  console.warn("KATRO progress could not be saved:", error);
+const API="https://katro-anime-engine.onrender.com";
+const params=new URLSearchParams(location.search);
+const animeName=params.get("sourceAnime")||params.get("anime")||"";
+const episode=params.get("episode")||"";
+const anilistId=params.get("id")||params.get("anilistId")||"";
+const title=document.getElementById("title"),description=document.getElementById("description"),notice=document.getElementById("notice");
+const video=document.getElementById("video"),quality=document.getElementById("quality"),server=document.getElementById("server"),download=document.getElementById("download"),sourcesBox=document.getElementById("sources");
+let hls=null,dash=null,activeSources=[];
+function safeHttps(raw){try{const u=new URL(raw);return u.protocol==="https:"?u.href:null;}catch{return null;}}
+function normalize(value){return String(value||"").toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");}
+function saveProgress(name){try{const key="KATRO_WATCH_PROGRESS_V1",list=JSON.parse(localStorage.getItem(key)||"[]"),entry={anime:name,episode,href:location.href,updatedAt:Date.now()};const next=Array.isArray(list)?list.filter(x=>!(x.anime===name&&String(x.episode)===String(episode))):[];next.unshift(entry);localStorage.setItem(key,JSON.stringify(next.slice(0,40)));}catch(e){console.warn("Progress save failed",e);}}
+function clearPlayer(){if(hls){hls.destroy();hls=null;}if(dash){dash.reset();dash=null;}video.pause();video.removeAttribute("src");video.load();quality.replaceChildren(new Option("تلقائي","-1"));quality.disabled=true;download.hidden=true;}
+function setNotice(text){notice.hidden=false;notice.textContent=text;}
+function addExternal(item,label){const url=safeHttps(item.url);if(!url)return;const a=document.createElement("a");a.className="source";a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=label||item.site||"فتح المصدر";const small=document.createElement("small");small.textContent="فتح المصدر الخارجي";a.appendChild(small);sourcesBox.appendChild(a);}
+function setQualityOptions(items,selected){quality.replaceChildren(new Option("تلقائي","-1"));(items||[]).forEach((item,index)=>quality.add(new Option(item.label||item.height+"p"||("جودة "+(index+1)),String(index))));quality.disabled=!(items&&items.length);if(selected!==undefined)quality.value=String(selected);}
+function loadDirectSource(source){
+ clearPlayer();const url=safeHttps(source.url);if(!url||source.authorized!==true){setNotice("تم رفض المصدر: لا يوجد رابط HTTPS موثوق مع تصريح تشغيل واضح.");return;}
+ if(hls&&source.format==="hls"){} // HLS instance is initialized below.
+ activeSources=source.qualities||[];
+ if(source.format==="hls"&&window.Hls&&Hls.isSupported()){
+  hls=new Hls({enableWorker:true});hls.loadSource(url);hls.attachMedia(video);
+  hls.on(Hls.Events.MANIFEST_PARSED,()=>{const levels=hls.levels.map((l,i)=>({height:l.height,label:l.height?l.height+"p":(i+1)+" جودة"}));setQualityOptions(levels);});
+  quality.onchange=()=>{hls.currentLevel=Number(quality.value);};
+  hls.on(Hls.Events.ERROR,(_,data)=>{if(data.fatal)setNotice("تعذر تشغيل مصدر HLS. جرّب مصدراً آخر إن توفر.");});
+ }else if(source.format==="dash"&&window.dashjs){
+  dash=dashjs.MediaPlayer().create();dash.initialize(video,url,false);
+  dash.on(dashjs.MediaPlayer.events.STREAM_INITIALIZED,()=>{const list=dash.getBitrateInfoListFor("video")||[];setQualityOptions(list.map((x,i)=>({height:x.height,label:x.height?x.height+"p":x.bitrate+" kbps"})));});
+  quality.onchange=()=>{const value=Number(quality.value);if(value<0)dash.updateSettings({streaming:{abr:{autoSwitchBitrate:{video:true}}}});else{dash.updateSettings({streaming:{abr:{autoSwitchBitrate:{video:false}}}});dash.setQualityFor("video",value);}};
+ }else if(source.format==="mp4"){
+  video.src=url;setQualityOptions(source.qualities||[]);
+  quality.onchange=()=>{const q=source.qualities?.[Number(quality.value)];if(q?.url){const time=video.currentTime;video.src=safeHttps(q.url)||url;video.currentTime=time;}};
+ }else{setNotice("صيغة الفيديو غير مدعومة في هذا المصدر.");return;}
+ description.textContent="تم تجهيز مشغل الفيديو للمصدر المحدد.";
+ if(source.downloadAllowed===true&&safeHttps(source.downloadUrl)){download.href=safeHttps(source.downloadUrl);download.hidden=false;}else download.hidden=true;
 }
-description.textContent = "اختر مصدراً رسمياً متاحاً لمشاهدة " + sourceAnime + ".";
-frame.parentElement.style.display = "none";
-
-function showMessage(text) {
-  message.style.display = "block";
-  message.textContent = text;
+function renderMediaSources(list){
+ activeSources=(list||[]).filter(s=>s&&s.authorized===true&&safeHttps(s.url)&&["hls","dash","mp4"].includes(s.format));
+ server.replaceChildren();
+ if(!activeSources.length){server.add(new Option("لا توجد مصادر فيديو مباشرة مصرح بها",""));server.disabled=true;setNotice("لم توفر قواعد البيانات الحالية ملف فيديو مباشراً مصرحاً به لهذه الحلقة. يمكنك فتح منصات المشاهدة الرسمية أدناه. لن نعرض سيرفرات أو جودات وهمية.");return;}
+ server.disabled=false;activeSources.forEach((s,i)=>server.add(new Option(s.name||("سيرفر "+(i+1)),String(i))));
+ server.onchange=()=>loadDirectSource(activeSources[Number(server.value)]);
+ server.value="0";loadDirectSource(activeSources[0]);
 }
-function normalize(value) {
-  return String(value || "").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
-}
-function addLink(item, index) {
-  if (!item || !item.url) return;
-  let url;
-  try { url = new URL(item.url); } catch { return; }
-  if (!["http:", "https:"].includes(url.protocol)) return;
-  const button = document.createElement("a");
-  button.className = "server";
-  button.href = url.href;
-  button.target = "_blank";
-  button.rel = "noopener noreferrer";
-  button.textContent = (item.site || "مصدر مشاهدة") + (item.type === "episode" ? " • حلقة" : " • منصة رسمية");
-  list.appendChild(button);
-}
-async function loadSources() {
-  if (!sourceAnime || !episode) {
-    showMessage("بيانات الحلقة غير مكتملة. ارجع إلى صفحة الموسم واختر الحلقة مجدداً.");
-    return;
+async function start(){
+ if(!animeName&&!anilistId){title.textContent="لم يتم تحديد الأنمي";setNotice("ارجع إلى صفحة الأنمي واختر الحلقة.");return;}
+ saveProgress(animeName||anilistId);
+ try{
+  let anime=null;
+  if(anilistId){const r=await fetch(API+"/anime/"+encodeURIComponent(anilistId));if(!r.ok)throw new Error("تعذر تحميل تفاصيل الأنمي");anime=await r.json();}
+  else{
+   const r=await fetch(API+"/search?q="+encodeURIComponent(animeName));if(!r.ok)throw new Error("تعذر البحث عن الأنمي");const d=await r.json();const wanted=normalize(animeName);const match=(d.results||[]).find(x=>normalize(x.title)===wanted)||d.results?.[0];if(match?.anilistId){const detail=await fetch(API+"/anime/"+match.anilistId);if(detail.ok)anime=await detail.json();}
   }
-  showMessage("جاري جلب مصادر المشاهدة الرسمية...");
-  list.replaceChildren();
-  try {
-    const response = await fetch(API + "/search?q=" + encodeURIComponent(sourceAnime));
-    if (!response.ok) throw new Error("تعذر البحث (" + response.status + ")");
-    const data = await response.json();
-    const results = Array.isArray(data.results) ? data.results : [];
-    const wanted = normalize(sourceAnime);
-    const match = results.find(item => {
-      const current = normalize(item.title);
-      return current === wanted || current.includes(wanted) || wanted.includes(current);
-    }) || results[0];
-    if (!match) throw new Error("لم يتم العثور على بيانات الأنمي في محرك KATRO.");
-    const id = match.anilistId;
-    if (id) {
-      const watchResponse = await fetch(API + "/watch/" + encodeURIComponent(id));
-      if (watchResponse.ok) {
-        const watchData = await watchResponse.json();
-        const links = Array.isArray(watchData.watchLinks) ? watchData.watchLinks : [];
-        const episodeLinks = links.filter(link => link.type === "episode");
-        const exact = episodeLinks.filter(link => {
-          const text = normalize((link.title || "") + " " + (link.url || ""));
-          const n = normalize("episode " + episode);
-          return text.includes(n) || text.includes(normalize("ep " + episode)) || text.includes(normalize("الحلقة " + episode));
-        });
-        (exact.length ? exact : episodeLinks).forEach(addLink);
-        if (!list.children.length) links.filter(link => link.type === "official").forEach(addLink);
-      }
-    }
-    if (!list.children.length) {
-      showMessage("لم يعثر محرك KATRO على رابط حلقة مباشر أو منصة رسمية مرتبطة بهذا العمل حالياً. لن نعرض أزرار سيرفرات وهمية. جرّب لاحقاً بعد تحديث المصادر.");
-    } else {
-      message.style.display = "none";
-    }
-  } catch (error) {
-    showMessage("تعذر جلب المصادر الآن: " + error.message + ". تحقق من اتصال الإنترنت وحاول مجدداً.");
-  }
+  title.textContent=(anime?.title||animeName||"Anime")+" — الحلقة "+(episode||"");
+  const episodeLinks=anime?.episodeLinks||[];
+  const wantedEpisode=normalize("episode "+episode);
+  const exact=episodeLinks.filter(x=>{const t=normalize((x.title||"")+" "+(x.url||""));return episode&& (t.includes(wantedEpisode)||t.includes(normalize("ep "+episode))||t.includes(normalize("الحلقة "+episode)));});
+  (exact.length?exact:episodeLinks).forEach(x=>addExternal(x,(x.site||"مصدر حلقة")+" — "+(x.title||"مشاهدة")));
+  (anime?.officialLinks||[]).forEach(x=>addExternal(x,x.site||"منصة رسمية"));
+  const mediaSources=Array.isArray(anime?.mediaSources)?anime.mediaSources:[];
+  renderMediaSources(mediaSources);
+  if(!sourcesBox.children.length)setNotice("لا توجد روابط مشاهدة مدرجة لهذا العمل في AniList حالياً. جرّب المنصة الرسمية أو افتح صفحة تفاصيل الأنمي.");
+  else if(!mediaSources.length)setNotice("تم العثور على روابط خارجية، لكنها ليست ملفات فيديو مباشرة. افتح المنصة أو صفحة الحلقة من الروابط أعلاه.");
+ }catch(error){title.textContent=animeName||"KATRO Anime";setNotice("تعذر تحميل بيانات المشاهدة: "+error.message);}
 }
-loadSources();
+start();
 </script>
-
-  <script src="./pwa.js"></script>
-</body>
-</html>
+<script src="./pwa.js"></script>
+</body></html>
