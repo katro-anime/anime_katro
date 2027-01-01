@@ -391,6 +391,8 @@ footer{
   .search-wrap button{padding:0 13px}
 }
 </style>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta name="theme-color" content="#080b12">
 </head>
 
 <body>
@@ -482,6 +484,9 @@ footer{
         <option value="az">الاسم: أ - ي</option>
         <option value="za">الاسم: ي - أ</option>
         <option value="episodes">عدد الحلقات</option>
+      </select>
+      <select id="genreFilter" aria-label="تصفية حسب التصنيف">
+        <option value="all">جميع التصنيفات</option>
       </select>
     </div>
 
@@ -755,6 +760,7 @@ document.addEventListener("DOMContentLoaded",function(){
     const query=$("search").value.trim().toLowerCase();
     const type=$("typeFilter").value;
     const sort=$("sortFilter").value;
+    const genre=$("genreFilter")?.value || "all";
 
     let names=allNames.filter(name=>{
       const anime=getAnimeSafe(name);
@@ -770,7 +776,9 @@ document.addEventListener("DOMContentLoaded",function(){
         (type==="withSeasons"&&seasons>0)||
         (type==="withoutSeasons"&&seasons===0);
 
-      return matchesName&&matchesType;
+      const genres=Array.isArray(anime.genres)?anime.genres:[];
+      const matchesGenre=genre==="all"||genres.includes(genre);
+      return matchesName&&matchesType&&matchesGenre;
     });
 
     if(sort==="az")names.sort((a,b)=>a.localeCompare(b));
@@ -822,6 +830,19 @@ document.addEventListener("DOMContentLoaded",function(){
     });
   }
 
+  function populateGenres(){
+    const select=$("genreFilter");
+    if(!select)return;
+    const selected=select.value||"all";
+    const genres=[...new Set(allNames.flatMap(name=>{
+      const anime=getAnimeSafe(name);
+      return Array.isArray(anime?.genres)?anime.genres:[];
+    }))].sort((a,b)=>a.localeCompare(b));
+    select.replaceChildren(new Option("جميع التصنيفات","all"));
+    genres.forEach(genre=>select.add(new Option(genre,genre)));
+    if([...select.options].some(option=>option.value===selected))select.value=selected;
+  }
+
   function updateStats(){
     $("statAnime").textContent=allNames.length;
     $("statFav").textContent=getFavorites().length;
@@ -833,6 +854,7 @@ document.addEventListener("DOMContentLoaded",function(){
   $("searchButton").addEventListener("click",applyFilters);
   $("typeFilter").addEventListener("change",applyFilters);
   $("sortFilter").addEventListener("change",applyFilters);
+  $("genreFilter").addEventListener("change",applyFilters);
 
   $("clearHistory").addEventListener("click",()=>{
     if(confirm("هل تريد مسح سجل المشاهدة؟")){
@@ -867,6 +889,7 @@ document.addEventListener("DOMContentLoaded",function(){
   }
 
   renderNew();
+  populateGenres();
   applyFilters();
   renderFavorites();
   renderHistory();
@@ -876,6 +899,7 @@ document.addEventListener("DOMContentLoaded",function(){
   // Update when AniList finishes loading covers
   document.addEventListener("KATRO_DATA_UPDATED",()=>{
     renderNew();
+    populateGenres();
     applyFilters();
     renderHero();
     renderFavorites();
@@ -896,5 +920,6 @@ document.addEventListener("DOMContentLoaded",function(){
 <!-- MyAnimeList account integration remains enabled -->
 <script src="./mal.js"></script>
 
+  <script src="./pwa.js"></script>
 </body>
 </html>

@@ -181,6 +181,8 @@ footer{
  }
 }
 </style>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta name="theme-color" content="#080b12">
 </head>
 
 <body>
@@ -222,50 +224,11 @@ allowfullscreen>
 
 </div>
 
-<div class="download-box">
-
-<a
-id="downloadButton"
-class="download-button"
-href="#">
-
-⬇ تحميل الحلقة
-
-</a>
-
-</div>
-
 <div class="servers">
 
-<h2>خوادم المشاهدة</h2>
+<h2>مصادر المشاهدة المتاحة</h2>
 
-<div class="server-list">
-
-<button class="server" onclick="changeServer(1)">
-Mega ▶
-</button>
-
-<button class="server" onclick="changeServer(2)">
-الخادم 2 ▶
-</button>
-
-<button class="server" onclick="changeServer(3)">
-الخادم 3 ▶
-</button>
-
-<button class="server" onclick="changeServer(4)">
-الخادم 4 ▶
-</button>
-
-<button class="server" onclick="changeServer(5)">
-الخادم 5 ▶
-</button>
-
-<button class="server" onclick="changeServer(6)">
-الخادم 6 ▶
-</button>
-
-</div>
+<div class="server-list" aria-live="polite"></div>
 </div>
 
 </div>
@@ -275,198 +238,91 @@ Mega ▶
 </footer>
 
 <script>
-
-/* =================================
-   قراءة بيانات الرابط
-================================= */
-
+"use strict";
 const params = new URLSearchParams(location.search);
-
 const anime = params.get("anime") || "";
 const episode = params.get("episode") || "";
 const season = params.get("season") || "";
 const seasonName = params.get("seasonName") || "";
 const sourceAnime = params.get("sourceAnime") || anime;
+const API = "https://katro-anime-engine.onrender.com";
 
+const title = document.getElementById("episodeTitle");
+const description = document.getElementById("episodeDescription");
+const message = document.getElementById("message");
+const list = document.querySelector(".server-list");
+const frame = document.getElementById("videoPlayer");
 
-/* =================================
-   العناصر
-================================= */
+title.textContent = sourceAnime + " — " + (seasonName ? seasonName + " — " : "") + "الحلقة " + episode;
+description.textContent = "اختر مصدراً رسمياً متاحاً لمشاهدة " + sourceAnime + ".";
+frame.parentElement.style.display = "none";
 
-const videoPlayer = document.getElementById("videoPlayer");
-const episodeTitle = document.getElementById("episodeTitle");
-const episodeDescription = document.getElementById("episodeDescription");
-const downloadButton = document.getElementById("downloadButton");
-const messageBox = document.getElementById("message");
-const serverButtons = document.querySelectorAll(".server");
-
-
-/* =================================
-   عرض بيانات الحلقة
-================================= */
-
-episodeTitle.textContent =
- anime + " — " +
- (seasonName ? seasonName + " — " : "") +
- "Episode " + episode;
-
-episodeDescription.textContent =
- "Anime: " + sourceAnime +
- " | Season: " + (seasonName || season || "غير محدد") +
- " | Episode: " + episode;
-
-
-/* =================================
-   روابط المشاهدة الحالية
-================================= */
-
-/* Solo Leveling Season 2 Episode 2 */
-
-const filekoshSeason2Episode2 =
-"https://filekosh.com/embed/od90zZm5LT";
-
-
-/* Solo Leveling Season 2 Episode 1 — Mega */
-
-const megaSeason2Episode1 =
-"https://mega.nz/file/uF1HSQZQ#GhxjYVU5ELDW03p0oftqHXxLt-G7Z-dPzldP18Tyvw8";
-
-
-/* =================================
-   تحديد روابط الحلقة
-================================= */
-
-function getEpisodeLinks(){
-
- const links = {
-  1:"",
-  2:"",
-  3:"",
-  4:"",
-  5:"",
-  6:""
- };
-
- /* Solo Leveling Season 2 Episode 1 */
-
- if(
-  (anime === "solo-s2" || sourceAnime === "Solo Leveling") &&
-  episode === "1" &&
-  (
-   season === "solo-leveling-season-2" ||
-   seasonName === "Solo Leveling Season 2"
-  )
- ){
-
-  links[1] = megaSeason2Episode1;
-
- }
-
- /* Solo Leveling Season 2 Episode 2 */
-
- if(
-  (anime === "solo-s2" || sourceAnime === "Solo Leveling") &&
-  episode === "2" &&
-  (
-   season === "solo-leveling-season-2" ||
-   seasonName === "Solo Leveling Season 2"
-  )
- ){
-
-  links[2] = filekoshSeason2Episode2;
-
- }
-
- return links;
-
+function showMessage(text) {
+  message.style.display = "block";
+  message.textContent = text;
 }
-
-
-/* =================================
-   الروابط
-================================= */
-
-const episodeLinks = getEpisodeLinks();
-
-
-/* =================================
-   تشغيل الخادم
-================================= */
-
-function changeServer(serverNumber){
-
- const link = episodeLinks[serverNumber];
-
- serverButtons.forEach((button,index)=>{
-  button.classList.toggle(
-   "active",
-   index + 1 === serverNumber
-  );
- });
-
- if(!link){
-
-  messageBox.style.display="block";
-
-  messageBox.textContent =
-   "لم تتم إضافة رابط مشاهدة لهذه الحلقة على هذا الخادم حتى الآن.";
-
-  return;
-
- }
-
- messageBox.style.display="none";
-
- if(serverNumber === 1){
-
-  window.open(link,"_blank");
-
-  return;
-
- }
-
- videoPlayer.src = link;
-
+function normalize(value) {
+  return String(value || "").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 }
-
-
-/* =================================
-   تحميل الحلقة
-================================= */
-
-downloadButton.href =
-"download.html?anime=" +
-encodeURIComponent(anime) +
-"&episode=" +
-encodeURIComponent(episode) +
-"&season=" +
-encodeURIComponent(season) +
-"&seasonName=" +
-encodeURIComponent(seasonName);
-
-
-/* =================================
-   تشغيل تلقائي للخادم المتوفر
-================================= */
-
-if(episodeLinks[2]){
-
- changeServer(2);
-
-}else if(episodeLinks[1]){
-
- changeServer(1);
-
-}else{
-
- messageBox.style.display="block";
-
- messageBox.textContent =
- "لم تتم إضافة رابط مشاهدة لهذه الحلقة بعد. يمكنك اختيار خادم آخر عند إضافة روابط إليه.";
-
+function addLink(item, index) {
+  if (!item || !item.url) return;
+  let url;
+  try { url = new URL(item.url); } catch { return; }
+  if (!["http:", "https:"].includes(url.protocol)) return;
+  const button = document.createElement("a");
+  button.className = "server";
+  button.href = url.href;
+  button.target = "_blank";
+  button.rel = "noopener noreferrer";
+  button.textContent = (item.site || "مصدر مشاهدة") + (item.type === "episode" ? " • حلقة" : " • منصة رسمية");
+  list.appendChild(button);
 }
-
+async function loadSources() {
+  if (!sourceAnime || !episode) {
+    showMessage("بيانات الحلقة غير مكتملة. ارجع إلى صفحة الموسم واختر الحلقة مجدداً.");
+    return;
+  }
+  showMessage("جاري جلب مصادر المشاهدة الرسمية...");
+  list.replaceChildren();
+  try {
+    const response = await fetch(API + "/search?q=" + encodeURIComponent(sourceAnime));
+    if (!response.ok) throw new Error("تعذر البحث (" + response.status + ")");
+    const data = await response.json();
+    const results = Array.isArray(data.results) ? data.results : [];
+    const wanted = normalize(sourceAnime);
+    const match = results.find(item => {
+      const current = normalize(item.title);
+      return current === wanted || current.includes(wanted) || wanted.includes(current);
+    }) || results[0];
+    if (!match) throw new Error("لم يتم العثور على بيانات الأنمي في محرك KATRO.");
+    const id = match.anilistId;
+    if (id) {
+      const watchResponse = await fetch(API + "/watch/" + encodeURIComponent(id));
+      if (watchResponse.ok) {
+        const watchData = await watchResponse.json();
+        const links = Array.isArray(watchData.watchLinks) ? watchData.watchLinks : [];
+        const episodeLinks = links.filter(link => link.type === "episode");
+        const exact = episodeLinks.filter(link => {
+          const text = normalize((link.title || "") + " " + (link.url || ""));
+          const n = normalize("episode " + episode);
+          return text.includes(n) || text.includes(normalize("ep " + episode)) || text.includes(normalize("الحلقة " + episode));
+        });
+        (exact.length ? exact : episodeLinks).forEach(addLink);
+        if (!list.children.length) links.filter(link => link.type === "official").forEach(addLink);
+      }
+    }
+    if (!list.children.length) {
+      showMessage("لم يعثر محرك KATRO على رابط حلقة مباشر أو منصة رسمية مرتبطة بهذا العمل حالياً. لن نعرض أزرار سيرفرات وهمية. جرّب لاحقاً بعد تحديث المصادر.");
+    } else {
+      message.style.display = "none";
+    }
+  } catch (error) {
+    showMessage("تعذر جلب المصادر الآن: " + error.message + ". تحقق من اتصال الإنترنت وحاول مجدداً.");
+  }
+}
+loadSources();
 </script>
 
+  <script src="./pwa.js"></script>
 </body>
 </html>

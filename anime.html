@@ -205,6 +205,8 @@ footer{
  }
 }
 </style>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta name="theme-color" content="#080b12">
 </head>
 
 <body>
@@ -559,10 +561,15 @@ function renderAnimePage(){
     </div>
 
     <p class="description">
-     شاهد المواسم والأجزاء على KATRO Anime.
+     ${safe(anime.description || "شاهد المواسم والأجزاء على KATRO Anime.")}
     </p>
 
     <div class="meta">
+     ${anime.year ? '<span class="tag">السنة: '+safe(anime.year)+'</span>' : ''}
+     ${anime.format ? '<span class="tag">'+safe(anime.format)+'</span>' : ''}
+     ${anime.status ? '<span class="tag">'+safe(anime.status)+'</span>' : ''}
+     ${anime.score ? '<span class="tag">★ '+safe(anime.score)+'/10</span>' : ''}
+     ${Array.isArray(anime.genres) ? anime.genres.map(genre=>'<span class="tag">'+safe(genre)+'</span>').join('') : ''}
 
      <span class="tag">
       المواسم: ${seasons.length}
@@ -633,5 +640,6 @@ function renderAnimePage(){
 renderAnimePage();
 </script>
 
+  <script src="./pwa.js"></script>
 </body>
 </html>
