@@ -72,7 +72,7 @@ async function loadEpisodes(malId){
   episodeMore=!!data.pagination?.has_next_page;episodePage++;
   if(!episodeBox.children.length)episodeBox.append(el("div","notice","لم تتوفر قائمة حلقات لهذا العمل حالياً."));
   if(episodeMore){if(!episodeButton.isConnected)root.insertBefore(episodeButton,root.lastElementChild);episodeButton.textContent="تحميل الحلقات التالية";episodeButton.disabled=false;}else episodeButton.remove();
- }catch(error){if(!episodeBox.children.length)episodeBox.append(el("div","notice","تعذر تحميل الحلقات من Jikan حالياً: "+error.message));episodeButton.textContent="إعادة المحاولة";episodeButton.disabled=false;}
+ }catch(error){if(!episodeBox.children.length)episodeBox.append(el("div","notice","تعذر تحميل الحلقات من Jikan حالياً: "+error.message));if(!episodeButton.isConnected)root.insertBefore(episodeButton,root.lastElementChild);episodeButton.textContent="إعادة المحاولة";episodeButton.disabled=false;}
  finally{episodeBusy=false;}
 }
 async function start(){
